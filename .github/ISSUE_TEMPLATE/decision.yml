@@ -1,0 +1,51 @@
+name: Reproduction or decision record
+description: Report a failed check or share anonymized evidence about which saved attempt mattered.
+title: "[Replication] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Share only data you have permission to disclose. Exclude private logs, protected task content, hidden outcomes, credentials and personal information.
+        For a failure, give the failing command, expected output and a short sanitized result. For a new comparison, use the [synthetic example](https://github.com/tirtilaklak/rsibench-first-attempt/blob/v1.1.0/examples/decision-v1.json) as a guide.
+        Write “unknown” or “not applicable” where appropriate.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What did you check?
+      options:
+        - Failed reproduction
+        - Anonymized comparison from a separate search
+        - Synthetic test
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: Software and data versions
+      description: Include the release or commit, Python and OS, controller revision, scoring flags, and any replay or export step.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+      description: Include commands, observed behavior, or the first recorded decision and rule.
+    validations:
+      required: true
+  - type: textarea
+    id: panel
+    attributes:
+      label: Eligibility, validity and scoring
+      description: Give both numerators and denominators. Use anonymous, consistently ordered task IDs for eligibility and both valid masks. Note exclusions, reuse, refreshed scores and deferred tasks.
+  - type: textarea
+    id: repeats
+    attributes:
+      label: Repeat order and paired losses
+      description: Include repeat IDs and order, incumbent totals per task, candidate first outcomes, and loss counts against the three saved columns, if releasable.
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Safe for public viewing
+      options:
+        - label: I have removed private information and can share these details publicly.
+          required: true

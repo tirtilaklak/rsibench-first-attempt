@@ -9,7 +9,7 @@ import reproduce
 
 class StudyTests(unittest.TestCase):
     def test_all_two_task_completions(self):
-        prefixes=['','0','1','00','01','10','11','000','010','101','111']
+        prefixes=[''.join(s) for n in range(4) for s in it.product('01',repeat=n)]
         for b in it.product(range(4),repeat=2):
             for pair in it.product(prefixes,repeat=2):
                 totals=[[s.count('1')+sum(bits) for bits in it.product([0,1],repeat=3-len(s))]
@@ -58,10 +58,10 @@ class StudyTests(unittest.TestCase):
             a,b=rows[80].split(','),rows[81].split(',')
             a[1],b[1]=b[1],a[1]
             rows[80],rows[81]=','.join(a),','.join(b)
-            file.write_text('\n'.join(rows)+'\n')
+            file.write_bytes(('\n'.join(rows)+'\n').encode('ascii'))
             # Forging a matching checksum list must still fail against regeneration.
-            (root/'SHA256SUMS').write_text(''.join(reproduce.sha256(f.read_bytes()).hexdigest()+
-                '  '+f.name+'\n' for f in sorted(root.glob('*.csv'))))
+            (root/'SHA256SUMS').write_bytes(''.join(reproduce.sha256(f.read_bytes()).hexdigest()+
+                '  '+f.name+'\n' for f in sorted(root.glob('*.csv'))).encode('ascii'))
             with self.assertRaisesRegex(ValueError,'Mismatch'):
                 reproduce.verify(root)
 

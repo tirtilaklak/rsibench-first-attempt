@@ -1,46 +1,88 @@
 # What the First Attempt Decides in RSIBench
 
-**Musa Emin Ozdem** · [ScienceToStartup](https://sciencetostartup.com/research/recursive-self-improvement/) · [ORCID](https://orcid.org/0009-0002-9130-9101)
+**Musa Emin Ozdem** · ScienceToStartup · [ORCID](https://orcid.org/0009-0002-9130-9101)
 
-Should a team pay to finish a proposed edit after its first test goes badly? In a 30-round study of recursive self-improvement, an automatic check stopped nine proposals after one attempt on each training task. These counts assume a valid binary result on every scheduled task. The incumbent had three recorded attempts per task. Only the first counted for this check.
+Round 9 and round 30 both show 73.33% in [RSIBench Table 13](https://arxiv.org/pdf/2612.41450v1#page=27). The first edit still had 30 untried attempts. The second had used its entire budget. How could a team tell whether to spend the next 30 attempts checking the first decision?
 
-The [published scores](https://arxiv.org/pdf/2612.41450v1#page=27) allow two very different histories. In one, reading the incumbent’s third attempt instead of its first would have reopened all nine evaluations. In the other, it would have reopened none. The incumbent can be identical in both. Neither history is an observation.
+[Working paper 1.1](manuscript/paper.pdf) · [DOI](https://doi.org/10.5281/zenodo.25708582) · [Study](https://sciencetostartup.com/research/recursive-self-improvement/) · [Try the scorecards](https://sciencetostartup.com/research/recursive-self-improvement/demo/) · [Dataset 1.1.0](https://huggingface.co/datasets/muse26/rsibench-first-attempt/tree/b281bd9bd1c6438199a8569d80795796575454a5) · [BibTeX](manuscript/citation.bib) · [Changes since 1.0](CHANGELOG.md)
 
-[Paper on Zenodo](https://doi.org/10.5281/zenodo.25705642) · [PDF](manuscript/paper.pdf) · [Hugging Face dataset](https://huggingface.co/datasets/muse26/rsibench-first-attempt) · [Try the two scorecards](https://sciencetostartup.com/research/recursive-self-improvement/demo/) · [BibTeX](manuscript/citation.bib)
+## Which decisions might change?
+
+We study GPT-5.6-Sol with Pi on Terminal in [Zhang et al., §4.5, Eq. 6 and Table 13](https://arxiv.org/pdf/2612.41450v1). We fix the proposals and the same saved incumbent after round four. We assume all 15 training tasks returned a valid binary score on every scheduled attempt. The loss-only screen stops exactly when the proposal fails at least three tasks the incumbent passed on its first attempt. We change just the saved incumbent attempt used for that comparison.
+
+Under those conditions, either alternative column could reopen **zero through nine** stopped proposals. Across both alternatives at most **17 of 18** comparisons can reopen. The constructed histories keep the other 17 completed decisions unchanged. Those proposals finished with 14 scores below 36/45 and three ties. Removing the veto alone cannot make any of them win.
+
+A reopening only authorizes further testing. Finishing all nine would add 270 scheduled attempts. A win would require at least 37/45, gains on two or more tasks and at least two passes on every previously perfect task. The actual follow-up outcomes are unknown. A different search might also generate different edits.
 
 ## Reproduce the results
 
-Use Python 3.9 or later. The core checks need no third-party packages, model access, keys or benchmark checkout. At the repository root run
+Use Python 3.9 or later. The main checks use the standard library and work offline. From the repository root run
 
 ```sh
 python3 -B reproduce.py
 python3 -B -m unittest -v
 python3 -B independent.py
+python3 -B robustness.py
+python3 -B manuscript/plot.py --check
 ```
 
-The first command rebuilds every CSV in a temporary directory. It compares bytes and the expected file set, then fails on any mismatch. The tests include a changed result with a matching checksum list and a timing error that preserves aggregate scores. The last command calculates the endpoints by counting sets of missed attempts directly. To regenerate the distributed tables intentionally, use `python3 -B reproduce.py --write`. Review the diff.
+The first command rebuilds all five tables and the checksum file in a temporary directory and compares every byte. The tests include a forged result with a matching checksum, misplaced rows, missing inputs and CRLF damage. To deliberately replace the six known files run `python3 -B reproduce.py --write` and review the diff. The writer accepts an empty directory or exactly those six regular files. It refuses unexpected files, including hidden ones, before writing.
 
-With curl and Poppler installed, `python3 -B source.py` checks the source PDF, the authors’ [online results](https://rsigym.org/study-data.js) and the [Pi controller](https://github.com/AgentExams/RSIBench/blob/f4801adeb15c1274b773211faae27c38a45e24ce/rsibench/pi_source/performance_gate.py#L415-L445) against pinned hashes. The script reads the JavaScript as data. It compares both printed scores, the delta and reason in all 30 rows and checks the PDF decision. These are two presentations of the same run. A source update requires inspection before a pin changes.
+With curl and Poppler installed, `python3 -B source.py` checks pinned SHA-256 values for the source PDF, the authors’ [online results](https://rsigym.org/study-data.js), the [Pi controller](https://github.com/AgentExams/RSIBench/blob/f4801adeb15c1274b773211faae27c38a45e24ce/rsibench/pi_source/performance_gate.py#L415-L445), [task selection](https://github.com/AgentExams/RSIBench/blob/f4801adeb15c1274b773211faae27c38a45e24ce/rsibench/pi_source/round.py#L1367-L1389) and [replay code](https://github.com/AgentExams/RSIBench/blob/f4801adeb15c1274b773211faae27c38a45e24ce/rsibench/pi_source/pass1_resume.py#L78-L90). It reads JavaScript as data and compares all 30 scores, deltas, decisions and reasons across two presentations of the same run. Review any source change before changing a pin. The historical controller revision, replay record, task masks and ordered results remain unknown.
 
-## What is being held fixed?
+## What changes under other assumptions?
 
-We study GPT-5.6-Sol with Pi on Terminal, [Zhang et al., §4.5, Eq. 6 and Table 13](https://arxiv.org/pdf/2612.41450v1). We assume the same 15 equally weighted tasks, complete binary results for every reported repeat, the first-repeat loss screen, and a common 36/45 incumbent after round four. Training can use valid subsets. If tasks were deferred, scores carried over, or another rule ran, revisit these assumptions before applying the bounds.
+At a hypothetical 80% chance per future attempt, conditional on each proposal's first outcomes, the same average accuracy can imply very different expected numbers of full-test wins. The bounds below keep the complete panel, fixed history and loss-only screen.
 
-Nine proposals received 15 attempts each. Seventeen received 45 each. Three tied 36 and fourteen scored lower. Removing the severe-regression veto alone changes zero of the seventeen decisions. Finishing all nine others costs 270 extra attempts. We hold the original proposals fixed even if a different decision would have changed the later search. We do not count historical missed wins or estimate editor progress.
+| How the 30 remaining outcomes within each proposal relate | Expected wins out of nine |
+| --- | ---: |
+| Independent | 0.257 to 0.898 |
+| Both repeats of each task agree, with independent tasks | 0.457 to 1.108 |
+| Any dependence | 0 to 7.853 |
 
-### Read the data
+The [exact checks](robustness.py) verify the last two rows and a separate policy change. If a proposal also had to beat the incumbent’s first mean, the upper limit would fall to nine reopenings across both columns, or eight if all 17 completed proposals still had to continue. We have no evidence that this extra requirement governed the reported decisions. A different denominator, deferred task or inherited score can also change the analysis.
 
-| File | Unit and interpretation |
-| --- | --- |
-| [Rounds](data/rounds.csv) | One record per published round. Integer passes reconstructed from the printed percentages. Candidate denominator is 15 times repeats. Incumbent denominator is 45. The reason is the first logged failure or acceptance. |
-| [Column changes](data/swaps.csv) | Two synthetic nine-row histories. Losses count incumbent passes paired with a failed first candidate attempt. A resume flag of 1 means fewer than three losses. |
-| [Coefficients](data/coefficients.csv) | One compatible incumbent histogram and candidate first-hit allocation per row. Field nbf counts tasks with b incumbent successes and first bit f. Field xb counts candidate first successes among tasks with b incumbent successes. Field cd counts accepted binary completions with d future misses. |
-| [Continuation](data/sensitivity.csv) | One assumed pass probability per row, expressed in percent. Bounds on the expected number of the nine fixed proposals passing all final checks. The final column applies the mean alone. |
-| [New proposals](data/prospective.csv) | One profile and assumed rate per row. Probabilities are fractions. Accept includes screening. No_screen keeps only the final checks. Stop counts screen failures. Forgone counts screen failures that would pass the full test. Mean_only uses just the total. Reject26 assumes independent identical proposals against one fixed incumbent. |
+## How to read the five tables
 
-The continuation calculation fixes the observed first totals and assumes that every remaining attempt independently passes with the same probability. The prospective calculation applies this assumption to all 45 candidate attempts. All calculated numbers are model quantities or logical possibilities. The published training score is not a measurement of the probability of the missing attempts. The 109 profiles are possibilities, not a random sample or a uniform prior.
+All five CSV files use UTF-8, commas and LF line endings. Only the first table describes the reported rounds. The other 5,643 rows are calculations or constructions. The viewer calls every split `train` by convention.
 
-### Inspect the reasoning
+| Table | Rows | One row represents |
+| --- | ---: | --- |
+| `rounds.csv` | 30 | One published round with reconstructed counts |
+| `swaps.csv` | 18 | One early stop in either of two constructed histories |
+| `coefficients.csv` | 4,979 | One incumbent profile and a possible placement of first passes |
+| `sensitivity.csv` | 101 | One assumed future success rate for the nine stopped proposals |
+| `prospective.csv` | 545 | One of 109 incumbent profiles at one of five assumed rates for a new proposal |
+
+### The round record
+
+`round` starts at one. `repeats` is one at an early stop and three at a completed evaluation. Assuming a common panel of 15 tasks with every scheduled attempt scored, divide `candidate_passes` by 15 times `repeats` and `incumbent_passes` by 45. These counts are inferred. The table does not report the task masks. For example, a score of 66.67% could be 10/15 or 8/12 if a separate denominator were allowed.
+
+`reason` records the first applicable decision in order. Several conditions can fail together.
+
+1. `stop` — At least three tasks passed on the incumbent’s first attempt and failed on the proposal’s first attempt.
+2. `veto` — At least one formerly perfect task passed at most once in three tries.
+3. `few` — Fewer than two tasks improved their pass counts.
+4. `mean` — The total did not strictly increase on the common panel.
+5. `accept` — The proposal cleared the screen and all three final conditions.
+
+### Constructed histories and completions
+
+For each stopped `round`, `example` identifies a stable or sensitive construction. `hits` counts the proposal’s first passes. `losses_1`, `losses_2` and `losses_3` count paired losses against each saved column. A one in `resume_2` or `resume_3` means that reading that column instead of the first would authorize continuation. The comparison changes only the column. It holds the incumbent and the proposed changes fixed.
+
+In both the coefficients and prospective tables, the six `n` fields count tasks by incumbent successes and first result. For example, `n21` counts two passes in three tries with a first pass. The allowed pairs are 00, 10, 11, 20, 21 and 31. No profile receives a probability weight.
+
+In the coefficients table, `x0` through `x3` count challenger first passes among tasks with zero through three incumbent successes. They sum to `hits`. `c0` through `c4` count ways to clear the final conditions with exactly zero through four misses in the 30 missing positions. More than four misses rule out a win even after 11 initial hits.
+
+### Rates, units and rounding
+
+`p_percent` is a whole percentage. Divide by 100 to get the assumed probability per attempt. The model assumes independent attempts with this common rate within a proposal. It does not estimate the rate from the published incumbent.
+
+In `sensitivity.csv`, `lower` and `upper` bound the **expected number of wins out of nine** at the specified rate. `mean_only` counts expected wins when only the total must improve. The 30 missing positions vary within each proposal, with original first results fixed. Counts print to **12 decimal places**. Of the 303 entries, 69 positive values round to zero. At 24% the lower endpoint is about 3.41 × 10⁻¹³. For exact work, sum each integer coefficient times the probability of its binary sequence, using the method in the paper.
+
+In `prospective.csv`, all 45 results for a new proposal vary. Each output is a **probability from zero to one**, printed to **12 significant digits**. `accept` includes screening. `no_screen` applies only the final conditions. `stop` is the probability of failing the screen. `forgone` is the probability of stopping despite a full-test win. `mean_only` requires just a higher total. `reject26` is the probability of rejecting 26 independent proposals with the same acceptance probability and fixed incumbent.
+
+## Inspect the reasoning
 
 Run `python3 -B decision.py` for two synthetic proposals. Each passes 11 of 15 first attempts. A has 4, 0 and 0 losses against the three columns. B has 4, 4 and 4. Both can pass the full rule. The loss counts show that A depends on column choice. Finishing A outside the search tests whether the screen cost a full-test win. Estimating the frequency of missed wins requires representative follow-up.
 
@@ -51,10 +93,10 @@ Run `python3 -B decision.py` for two synthetic proposals. Each passes 11 of 15 f
 
 ## Replication invitation
 
-Can you test the comparison on a second search? Open a [repository issue](https://github.com/tirtilaklak/rsibench-first-attempt/issues) with the controller revision, valid task count, three loss counts for each stopped row, and whether a fresh incumbent score was used. Redacted counts suffice. Keep private logs, protected outcomes and credentials out of the issue.
+If you can repeat the comparison on a second search, use the [public issue form](https://github.com/tirtilaklak/rsibench-first-attempt/issues/new?template=decision.yml) to share anonymized counts or report a failed check. The [example record](examples/decision-v1.json) and [field notes](examples/) show the relevant information. Include both score denominators, eligibility and validity, repeat order, three losses per stopped proposal, controller revision and any reuse, replay or deferral. Exclude private logs, protected outcomes and credentials.
 
 ## Provenance and use
 
-Musa Emin Ozdem selected the topic and proposed checking the stopping logic and feedback before increasing the minimum evaluation budget. ChatGPT and Claude reviewed the initial plan. OpenAI Codex and parallel agents performed source extraction, derivations, programming, fixture tests and drafting. No human replication or external peer review is claimed. This is an independent secondary analysis. No endorsement by the benchmark authors is implied.
+Musa Emin Ozdem selected the topic and proposed checking the stopping logic and feedback before increasing the minimum evaluation budget. He evaluated both scorecards and distinguished a targeted check from representative follow-up. ChatGPT and Claude reviewed the initial plan. OpenAI Codex and parallel agents performed source extraction, derivations, programming, fixture tests and drafting. No human replication or external peer review is claimed. This is an independent secondary analysis. No endorsement by the benchmark authors is implied.
 
 Original code is available under the [MIT license](LICENSE). Original explanatory text and derived tables use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the upstream authors for the source data and software. Their terms remain in force.

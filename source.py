@@ -6,7 +6,11 @@ PAPER = 'https://arxiv.org/pdf/2612.41450v1'
 DATA = 'https://rsigym.org/study-data.js'
 GATE = ('https://raw.githubusercontent.com/AgentExams/RSIBench/'
         'f4801adeb15c1274b773211faae27c38a45e24ce/rsibench/pi_source/performance_gate.py')
+RESUME = GATE.replace('performance_gate.py', 'pass1_resume.py')
+ROUND = GATE.replace('performance_gate.py', 'round.py')
 PINS = {
+    RESUME: '898b24a8a76241fbc3a736bad3578ad9c142d357dc3f12afb140aad2c233a7fc',
+    ROUND: '3a9479c8cc5e62298a4f271101cbb088dfbd56a38b202c6edf6817d77b22cf10',
     PAPER: '4debabd7dcf6d03922375e0946e1a71a85cf7846425586f0ad923b54c96efe7b',
     DATA: '97e2f92f0d7a33bd04c600714a56c19b97fd25bddde25ca2a2b5707886575f0c',
     GATE: '85b13d360c8164809f71b9288ea98085c0dbe1ece5680ca592d40282c55e800c',
@@ -48,5 +52,6 @@ def compare(pdf, study):
 
 if __name__ == '__main__':
     compare(get(PAPER),get(DATA))
-    get(GATE)
+    for url in (GATE, RESUME, ROUND):
+        get(url)
     print('Controller bytes match the pinned revision.')

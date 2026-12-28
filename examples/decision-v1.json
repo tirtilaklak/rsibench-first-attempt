@@ -1,0 +1,38 @@
+{
+  "format": "rsibench-first-attempt/decision-v1",
+  "origin": "constructed example A, paper Table 2",
+  "software": "v1.1.0",
+  "controller_reference": "AgentExams/RSIBench@f4801adeb15c1274b773211faae27c38a45e24ce",
+  "execution": "Synthetic binary inputs to decision.audit. No model or upstream controller run.",
+  "replay_or_export": "No resume or export transformations. Column swaps change only the incumbent comparison.",
+  "task_order": ["01","02","03","04","05","06","07","08","09","10","11","12","13","14","15"],
+  "eligible_mask": "111111111111111",
+  "deferred_task_ids": [],
+  "reused_outcomes": "All 45 incumbent results are fixed. Candidate outcomes are fresh synthetic bits.",
+  "incumbent": {
+    "id": "synthetic-base",
+    "repeat_order": ["b1","b2","b3"],
+    "valid_masks": ["111111111111111","111111111111111","111111111111111"],
+    "outcomes_by_repeat": ["111111111111111","000011111111111","000001111111111"],
+    "passes_by_task": [1,1,1,1,2,3,3,3,3,3,3,3,3,3,3],
+    "passes": 36,
+    "denominator": 45
+  },
+  "candidate": {
+    "id": "synthetic-A",
+    "repeat_order": ["a1"],
+    "valid_masks": ["111111111111111"],
+    "outcomes_by_repeat": ["000011111111111"],
+    "passes": 11,
+    "denominator": 15
+  },
+  "screen": {
+    "incumbent_repeat_used": "b1",
+    "loss_threshold": 3,
+    "requires_first_mean_gain": false,
+    "losses_by_repeat": [4,0,0],
+    "action": "stop"
+  },
+  "final_rule": "At least 37 of 45, improve at least two task totals and retain at least two passes on every formerly perfect task.",
+  "final_result": null
+}

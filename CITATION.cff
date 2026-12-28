@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Cite the paper for the findings and specify the software tag when reproducing them."
 type: software
 title: "RSIBench first-attempt analysis"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-28"
 license: MIT
 authors:
@@ -22,7 +22,7 @@ preferred-citation:
     name: ScienceToStartup
   year: 2026
   month: 12
-  version: "1.0"
+  version: "1.1"
   url: "https://sciencetostartup.com/research/recursive-self-improvement/"
-  doi: "10.5281/zenodo.25705642"
+  doi: "10.5281/zenodo.25708582"
   date-published: "2026-12-28"

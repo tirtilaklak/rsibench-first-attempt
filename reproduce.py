@@ -4,7 +4,7 @@ import csv
 from fractions import Fraction as F
 from hashlib import sha256
 from pathlib import Path
-import sys, tempfile
+import os, sys, tempfile
 
 import compatible, continuation as continuation, independent, rule
 from source import check
@@ -77,7 +77,23 @@ def gate():
                               ('accept','unscreened','stop','lost','only_mean','reject26')))
 
 
-def build(dest):
+TABLES = ("coefficients.csv", "prospective.csv", "rounds.csv", "sensitivity.csv", "swaps.csv")
+FILES = TABLES + ("SHA256SUMS",)
+
+
+def inventory(folder, allow_empty=False):
+    """Refuse a mixed directory, links or an incomplete previous release."""
+    check(folder.is_dir() and not folder.is_symlink(), 'Expected a data directory')
+    names = {p.name for p in folder.iterdir()}
+    if not names and allow_empty:
+        return
+    check(names == set(FILES), 'Inventory changed')
+    for name in FILES:
+        path = folder/name
+        check(path.is_file() and not path.is_symlink(), 'Expected a regular file: '+name)
+
+
+def _render(dest):
     name='n00 n10 n11 n20 n21 n31 '
     pool=continuation.options(HIST)
     write(dest,'rounds','round repeats candidate_passes incumbent_passes reason',
@@ -86,18 +102,30 @@ def build(dest):
     write(dest,'coefficients',name+'hits x0 x1 x2 x3 c0 c1 c2 c3 c4',verify_layouts(pool))
     write(dest,'sensitivity','p_percent lower upper mean_only',sensitivity(pool))
     write(dest,'prospective',name+'p_percent accept no_screen stop forgone mean_only reject26',gate())
-    (dest/'SHA256SUMS').write_text(''.join(sha256(f.read_bytes()).hexdigest()+'  '+f.name+'\n'
-                                    for f in sorted(dest.glob('*.csv'))))
+    manifest = ''.join(sha256((dest/name).read_bytes()).hexdigest()+'  '+name+'\n'
+                       for name in TABLES)
+    (dest/'SHA256SUMS').write_bytes(manifest.encode('ascii'))
+    inventory(dest)
+
+
+def build(dest):
+    inventory(dest, allow_empty=True)
+    # Finish all computations and validation before touching published bytes.
+    with tempfile.TemporaryDirectory(dir=dest.parent) as stage:
+        tmp = Path(stage)
+        _render(tmp)
+        inventory(dest, allow_empty=True)
+        for name in FILES:
+            os.replace(tmp/name, dest/name)
 
 
 def verify(folder=DATA):
-    with tempfile.TemporaryDirectory() as tmp:
-        dest=Path(tmp)
-        build(dest)
-        check({p.name for p in folder.iterdir()}=={p.name for p in dest.iterdir()},'Inventory changed')
-        for f in dest.iterdir():
-            other=folder/f.name
-            check(not other.is_symlink() and other.read_bytes()==f.read_bytes(),'Mismatch: '+f.name)
+    inventory(folder)
+    with tempfile.TemporaryDirectory() as stage:
+        tmp = Path(stage)
+        _render(tmp)
+        for name in FILES:
+            check((folder/name).read_bytes() == (tmp/name).read_bytes(), 'Mismatch: '+name)
     print('Reproduced 30 rounds, 109 profiles, 4,979 layouts and 101 sensitivity points.')
 
 

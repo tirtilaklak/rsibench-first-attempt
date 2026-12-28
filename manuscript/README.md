@@ -1,7 +1,9 @@
-# Working paper 1.0
+# Working paper 1.1
 
-[Zenodo](https://doi.org/10.5281/zenodo.25705642) archives the PDF, the two LaTeX inputs and the replication code at [5953f82](https://github.com/tirtilaklak/rsibench-first-attempt/tree/5953f8260ec0ddf2fe384f40cabe8625b0d24d69). The publication commit adds this directory, citation metadata and explanation to the replication code. The research tables are unchanged.
+[What the First Attempt Decides in RSIBench](paper.pdf) by Musa Emin Ozdem. [DOI](https://doi.org/10.5281/zenodo.25708582) · [Version history](../CHANGELOG.md) · [BibTeX](citation.bib)
 
-From this directory, run `python3 plot.py` to rebuild the figure coordinates from the table. Run `sh build.sh` with Tectonic and Poppler to compile the article and list the first and last lines of each page. A separate build may differ in PDF metadata or font version. Compare the source and numerical content. For the exact archived copy, verify `paper.pdf` against the digest below.
+From this directory run `python3 -B plot.py --check` to compare Figure 1 with the released table. Run `python3 -B plot.py` to regenerate the curves, markers and numeric label. With Tectonic and Poppler installed, `sh build.sh` compiles the manuscript and lists the first and last content lines of each page.
 
-    13e700746cef383fdf1f2660792b2dda4760cd565e16f9dd606a6d74a970aa1c  paper.pdf
+The two inputs for a fresh build are `paper.tex` and `curves.tex`. If using the standalone source ZIP, extract both in the same directory and run `tectonic paper.tex`. A clean rebuild may change metadata, timestamps or font versions. For the archived PDF compare against the SHA-256 below.
+
+    9512bf30fed662ca1aa5e2729a1001eb46099df4f98971ec63ca4212a3951ce3  paper.pdf
