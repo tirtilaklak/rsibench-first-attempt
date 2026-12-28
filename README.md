@@ -6,6 +6,8 @@ Should a team pay to finish a proposed edit after its first test goes badly? In 
 
 The [published scores](https://arxiv.org/pdf/2612.41450v1#page=27) allow two very different histories. In one, reading the incumbent’s third attempt instead of its first would have reopened all nine evaluations. In the other, it would have reopened none. The incumbent can be identical in both. Neither history is an observation.
 
+[Paper on Zenodo](https://doi.org/10.5281/zenodo.25705642) · [PDF](manuscript/paper.pdf) · [Hugging Face dataset](https://huggingface.co/datasets/muse26/rsibench-first-attempt) · [Try the two scorecards](https://sciencetostartup.com/research/recursive-self-improvement/demo/) · [BibTeX](manuscript/citation.bib)
+
 ## Reproduce the results
 
 Use Python 3.9 or later. The core checks need no third-party packages, model access, keys or benchmark checkout. At the repository root run
@@ -40,7 +42,7 @@ The continuation calculation fixes the observed first totals and assumes that ev
 
 ### Inspect the reasoning
 
-Run `python3 -B decision.py` for two synthetic proposals. Each passes 11 of 15 first attempts. A has 4, 0 and 0 losses against the three columns. B has 4, 4 and 4. Both can pass the full rule. Spending 30 attempts on A tests sensitivity to column choice. Estimating the frequency of missed wins requires representative follow-up.
+Run `python3 -B decision.py` for two synthetic proposals. Each passes 11 of 15 first attempts. A has 4, 0 and 0 losses against the three columns. B has 4, 4 and 4. Both can pass the full rule. The loss counts show that A depends on column choice. Finishing A outside the search tests whether the screen cost a full-test win. Estimating the frequency of missed wins requires representative follow-up.
 
 * [compatible.py](compatible.py) constructs a 30-round panel for each profile, with inheritance and decision checks. Call `witness((0,0,4,0,1,10))` for a complete synthetic example.
 * [continuation.py](continuation.py) counts valid continuations with dynamic programming. [independent.py](independent.py) uses subsets of the 30 unobserved positions. The checks compare every coefficient, including zero counts.

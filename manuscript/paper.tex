@@ -1,0 +1,241 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,margin=0.94in,top=0.9in,bottom=0.93in,headheight=15pt,headsep=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,tikz,fancyhdr}
+\definecolor{navy}{HTML}{132F40}
+\definecolor{green}{HTML}{016A5D}
+\definecolor{clay}{HTML}{A44820}
+\usepackage[colorlinks=true,urlcolor=green,linkcolor=green,pdftitle={What the First Attempt Decides in RSIBench},pdfauthor={Musa Emin Ozdem},pdfsubject={Early stopping in recursive self-improvement},pdfkeywords={RSIBench, recursive self-improvement, early stopping, partial identification, agent evaluation}]{hyperref}
+\usepackage{microtype}
+\usepackage[hypcap=false,font=small,labelfont=bf,skip=6pt]{caption}
+\pdfstringdefDisableCommands{\def\color#1{}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{navy}ScienceToStartup}
+\fancyhead[R]{\small\sffamily\color{navy}Recursive self-improvement}
+\fancyfoot[L]{\small\sffamily\color{navy}Musa Emin Ozdem\quad /\quad Working paper 1.0}
+\fancyfoot[R]{\small\sffamily\color{navy}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\intextsep}{8pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.13}
+\raggedbottom
+\newcommand{\src}[2]{\href{https://arxiv.org/pdf/2612.41450v1\#page=#1}{#2}}
+\newcommand{\code}[2]{\href{https://github.com/tirtilaklak/rsibench-first-attempt/blob/5953f8260ec0ddf2fe384f40cabe8625b0d24d69/#1}{#2}}
+\newcommand{\gate}[2]{\href{https://github.com/AgentExams/RSIBench/blob/f4801adeb15c1274b773211faae27c38a45e24ce/rsibench/pi_source/performance_gate.py\#L#1}{#2}}
+\newcommand{\head}[1]{\vspace{5pt}{\large\sffamily\bfseries\color{green}#1}\par}
+\newcommand{\sect}[1]{\newpage\vspace*{-12pt}\section{\color{navy}#1}}
+\newcommand{\note}[1]{\par{\small #1\par}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{navy} What the First Attempt Decides in RSIBench\par}
+\vspace{3pt}
+{\large Musa Emin Ozdem}\\
+ScienceToStartup\quad\href{https://orcid.org/0009-0002-9130-9101}{ORCID 0009-0002-9130-9101}\\
+28 December 2026
+\end{center}
+\begin{abstract}
+In a 30-round study of recursive self-improvement, RSIBench stopped nine proposed changes after one attempt per task. The incumbent had three saved attempts per task. Only the first entered the screen. We ask how many evaluations would resume if the controller compared the same proposals against another saved attempt. Under complete binary scoring, the published summaries permit both zero and nine. Across both alternative columns, at most 17 of 18 comparisons can reopen. This bound is sharp even with a single incumbent and unchanged decisions for the other 17 proposals after round four. Finishing the nine would cost 270 additional attempts. If each remaining attempt succeeds independently with probability 0.80, the sharp bounds on the expected number clearing the full rule are 0.257 and 0.898. The missing outcomes remain unknown. We give a diagnostic that distinguishes sensitivity to column choice from evidence of a missed improvement.
+\end{abstract}
+\section{\color{navy}Two scores of 73.33\%}
+Round nine and round thirty in \src{27}{Table 13 of Zhang et al. (2026)} have the same printed candidate score. A team deciding which edit deserves more testing would have good reason to treat them differently.
+
+\begin{center}
+\begin{tabular*}{.94\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}\toprule
+Round & Passes & Attempts & Score & Evaluation ended at\\\midrule
+9 & 11 & 15 & 73.33\% & First screen\\
+30 & 33 & 45 & 73.33\% & Full test\\\bottomrule
+\end{tabular*}
+\captionof{table}{Counts inferred from the reported repeats and scores, assuming a valid binary result for every scheduled attempt on all 15 tasks.}
+\end{center}
+
+Round thirty could no longer beat the incumbent's 36 passes. Round nine could still reach 41. The question is whether its first 15 results gave the controller enough information to stop.
+
+We study the GPT-5.6-Sol run with Pi on Terminal. The agent proposes changes to the software that guides its work. The controller keeps or rejects each change. Our unit is one proposal compared with the incumbent saved in round four. We hold all later proposals fixed. In a new search, accepting an edit could change what the agent proposes next.
+
+\sect{One choice among three saved attempts}
+Let $b_{ij}$ be the incumbent's binary result on task $i$ and attempt $j$. Let $y_i$ be the challenger's first result. For each saved column calculate
+\begin{equation}
+  L_j=\sum_{i=1}^{15} b_{ij}(1-y_i),\qquad j\in\{1,2,3\}.
+\end{equation}
+A loss occurs where the incumbent passed and the challenger failed. The \src{19}{published screen} stops at $L_1\geq 3$. To audit that choice, replace column one with column two for every comparison, then repeat with column three. Nothing else changes. This is a sensitivity calculation. Attempt order need not be random.
+
+\head{Two proposals with the same first score}
+Table 2 is a constructed example. Each incumbent column is a result already on file. The two challengers each pass 11 of 15 tasks and lose four comparisons against the first column. They fail on different tasks.
+\begin{center}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lccccc@{}}\toprule
+ & \multicolumn{3}{c}{Incumbent attempt}&\multicolumn{2}{c}{Challenger's first try}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Tasks & 1&2&3&A&B\\\midrule
+1--4 &Pass&Fail&Fail&Fail&Pass\\
+5 &Pass&Pass&Fail&Pass&Pass\\
+6--9 &Pass&Pass&Pass&Pass&Fail\\
+10--15 &Pass&Pass&Pass&Pass&Pass\\\midrule
+Passes & 15&11&10&11&11\\\bottomrule
+\end{tabular*}
+\captionof{table}{The incumbent has $15+11+10=36$ passes. Reading across the three columns gives losses $(4,0,0)$ for A and $(4,4,4)$ for B. Both candidates could pass the full test.}
+\end{center}
+
+A would continue under either alternative. B would stop under all three choices. Neither qualifies for more attempts under the published screen. If the purpose is to test whether the choice of column hid an improvement, spend the next 30 attempts on A in a separate audit. A success there would establish one missed full-test win under those outcomes. It would say little about the frequency of such wins. B might also succeed.
+
+\head{The observed comparison}
+After round four, nine proposals stopped at the first screen. Of the 17 completed proposals, 14 fell short of 36 and three tied it. The recorded reasons include twelve severe regressions, four failures to improve the mean and one failure to improve enough tasks. The controller reports a single reason. Removing the regression veto alone cannot change any of these 17 decisions because all fail the strict total requirement.
+
+\sect{Sharp bounds for the nine early stops}
+If a proposal misses $f$ tasks on its first attempt, a column permits continuation only if the incumbent failed at least $f-2$ of those tasks in that column. Across all three columns, the incumbent failed nine times.
+
+\textbf{Proposition 1.} Either alternative column can reopen all nine evaluations or none. Counting both alternatives separately, the largest possible number of reopenings is 17 out of 18. These endpoints are compatible with every round in the published table, using one common incumbent after round four.
+
+\textit{Upper bound.} Round 29 missed seven tasks. Reopening it under both alternative columns would require at least five incumbent failures in each. That requires ten failures where only nine are available. More generally, with $D$ failures in the saved panel, at most $\lfloor D/(f-2)\rfloor$ columns can reopen a stopped proposal. The argument counts only failures on tasks missed by that proposal.
+
+\textit{Attainment.} Keep the incumbent in Table 2. Assign the challenger misses as in Table 3. Reuse a row whenever the same first score recurs. Every proposal stops under column one. Column two reopens eight. Column three reopens all nine. Interchanging columns two and three reverses their roles without changing the original decisions.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}\toprule
+Rounds & Missed tasks & $L_1$ & $L_2$ & $L_3$\\\midrule
+9, 19 &1--4&4&0&0\\
+6, 10 &1--4 and 6&5&1&1\\
+17, 20, 24, 28&1--4 and 6--7&6&2&2\\
+29&1--7&7&3&2\\\bottomrule
+\end{tabular*}
+\captionof{table}{One possible alignment, with shared task identities. Each number counts paired losses. Reading another column changes screening eligibility only.}
+\end{center}
+For the opposite endpoint, put all $f$ misses on tasks 6--15, where the incumbent always passed. Any subset of rows can use the first construction and the remainder the second. This realizes every reopening count from zero to nine under column three.
+
+In both constructions every task passed in column one. A previously completed proposal therefore cannot acquire more paired losses under a swap. Its final scores stay fixed. The \code{compatible.py}{accompanying construction} reaches the common incumbent through two accepted edits from 32 to 34 to 36 passes and checks the score and first logged reason for each of the 30 rows. The construction establishes compatibility with the summaries, without identifying the actual trial history.\hfill$\square$
+
+\sect{What a minimum budget would buy}
+A requirement to finish the nine evaluations adds two attempts on each of 15 tasks per proposal. The 270 additional attempts are a count of scheduled evaluations. Their dollar cost depends on the work each attempt requires.
+
+Write $b_i=\sum_j b_{ij}$ and let $c_i$ be the candidate's total on task $i$. The final rule in \src{19}{Zhang et al., Eq. 6} requires all three conditions
+\begin{equation}
+ \sum_i c_i>36,\quad \sum_i\mathbf{1}\{c_i>b_i\}\geq 2,\quad
+ b_i=3\ \Longrightarrow\ c_i\geq2\quad\text{for every }i.
+\end{equation}
+All three conditions are monotone in the candidate outcomes. Fill each unobserved attempt with a pass. If this completion fails, every completion fails. If it passes, it supplies a witness that the proposal still has a chance. This check works after any number of attempts on each task, provided the task set and thresholds stay fixed.
+
+\head{Which proposals could still qualify?}
+After a first score of $m$, the best possible total is $m+30$. All nine can reach 37 on the total alone. Under perfect continuation, no task can trigger the veto. Every task with $b_i\leq 1$ improves, and a task with $b_i=2$ improves precisely when $y_i=1$.
+
+\textbf{Proposition 2.} With perfect continuation, at least four and at most nine of the stopped proposals pass. With unrestricted continuations the realized number can be any integer from zero through nine.
+
+\textit{Proof.} Suppose at most one task improves even with perfect continuation. It accounts for at most three of the incumbent's nine failures. Every remaining failure must come from a task with $b_i=2$ and $y_i=0$. For $m\geq10$, there are at most five such tasks. This would explain at most eight failures. Thus the two rows with 11 passes and the two with 10 must qualify.
+
+For a matching lower example, take one incumbent task with outcomes 000, six with 110 and eight with 111. Assign misses first to the six 110 tasks, then to one 111 task if needed. Each row triggers the screen. At $m=8$ or 9 only the 000 task improves under perfect continuation. At $m=10$ or 11 at least one 110 task also improves.
+
+For the upper endpoint use Table 3. All four tasks with incumbent results 100 improve under perfect continuation. Replacing every missing result by a failure on any chosen rows makes exactly those rows lose.\hfill$\square$
+
+The \code{certificate.py}{feasibility check} rejects only when no possible completion passes. Applied to the same predeclared final rule and complete task panel, it cannot discard a winner. It cannot certify that a feasible completion is likely or worth its cost.
+
+\sect{Sensitivity to the unobserved outcomes}
+The preceding bounds require no probability model. For a budget calculation, suppose each of the 30 missing attempts within a proposal independently succeeds with probability $p$, conditional on the fixed first results and incumbent. Use the same $p$ for all nine. Independence between proposals is unnecessary for an expectation. The observed 36/45 does not identify $p$. A hard task or an edit that repeatedly fails in the same way can violate this model.
+
+\head{A finite enumeration}
+Group the incumbent tasks by the pair $(b_i,b_{i1})$. Its six possible types are $(0,0)$, $(1,0)$, $(1,1)$, $(2,0)$, $(2,1)$ and $(3,1)$. Enumerate all nonnegative integer counts with 15 tasks and 36 successes. All 109 resulting profiles admit a complete history that matches the published summaries under the specified rule.
+
+For score group $b$, write $n_b$ for its size, $a_b$ for incumbent first passes and $x_b$ for challenger first passes. A vector $x$ with $\sum_b x_b=m$ and $0\leq x_b\leq n_b$ can trigger the screen exactly when
+\begin{equation}
+ \sum_{b=0}^3 \min(a_b,n_b-x_b)\geq 3.
+\end{equation}
+Within each group, pair candidate failures with incumbent first passes first. This attains each maximum at once. Once feasibility is known, the final rule uses only $b$ and the candidate outcomes. We obtain 4,979 distinct profile and placement pairs across the four observed first scores.
+
+Let $c_h$ count accepted completions with $h$ misses in the remaining 30 positions. Because $m+30-h\geq37$, only $0\leq h\leq m-7\leq4$ can contribute. For each task add zero, one or two misses with multiplicities $1,2,1$. Discard a veto immediately and track the number of improved tasks up to two. The acceptance probability is $F(c,p)=\sum_{h=0}^4 c_h p^{30-h}(1-p)^h$.
+
+\head{One incumbent for all nine proposals}
+For each profile and first score, minimize or maximize $F$ over the feasible placements. Multiply those extrema by the respective frequencies $1,4,2,2$ for $m=8,9,10,11$ and sum. Only then minimize or maximize over profiles. Placements can vary by row because the summaries impose no further cross-row restriction on them. Selecting an incumbent separately for every row could give unattainable endpoints.
+
+A second implementation explicitly enumerates the 31,931 ways to place up to four failures among the 30 missing attempts. It agrees on every coefficient. In each profile and first-score group, one placement attains all five coefficient minima together, and one attains all maxima. This last property is checked by enumeration for these data. It need not hold for another rule.
+
+\sect{How many of the nine would pass?}
+After dropping coefficient vectors dominated in every coordinate, the lower envelope is the smaller of $F(C_1,p)$ and $F(C_2,p)$. The upper envelope is $F(C_3,p)$. These vectors sum the counts across nine separate proposals. They do not describe a joint event on 270 attempts.
+\begin{center}
+\begin{tabular*}{.87\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}\toprule
+ & $h=0$&1&2&3&4\\\midrule
+$C_1$&4&84&828&5,092&13,122\\
+$C_2$&9&172&1,400&4,788&11,646\\
+$C_3$&9&268&3,384&15,504&50,144\\\bottomrule
+\end{tabular*}
+\captionof{table}{Exact coefficient vectors. For example, the first entry of $C_1$ counts four proposals that clear all checks when every missing attempt passes.}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[x=0.293cm,y=0.42cm,font=\small]
+\foreach \y in {0,3,6,9}{\draw[black!15] (0,\y)--(40,\y);\node[left]at(0,\y){\y};}
+\foreach \x/\xlab in {0/60,10/70,20/80,30/90,40/100}{\node[below] at (\x,0){\xlab\%};}
+\node[above right,anchor=south west] at (0,9){Expected full-test passes out of nine};
+\input{curves}
+\draw[dashed,navy] (20,0)--(20,6.4);
+\node[right,align=left,fill=white,inner sep=3pt] at (20,6.35){At 80\%\\0.257 to 0.898};
+\node[anchor=north] at (20,-1.15){Assumed success probability per missing attempt};
+\end{tikzpicture}
+\captionof{figure}{Sharp range under independent continuation. The curves join points one percentage point apart. The shading shows uncertainty about the missing task alignment for each chosen rate. It is not a confidence interval.}
+\end{center}
+
+At $p=0.70$ the range is 0.023 to 0.082. At $p=0.80$ it is 0.257 to 0.898. Counting only whether a proposal beats 36 would give 0.943 at the latter rate. That calculation overlooks the breadth and regression conditions. At $p=0.90$ the range rises to 1.379 to 4.640. The published scores cannot establish which rate to use.
+
+The bounds extend to a weaker assumption. If each next conditional pass probability, given every preceding outcome, lies in $[l,u]$, generate each bit by comparing a fresh uniform draw with that conditional probability. The all-$l$ and all-$u$ processes using the same draws bracket every realized bit. Monotonicity gives the lower bound at $l$ and the upper at $u$. Bounds on marginal probabilities alone do not justify this argument.
+
+\sect{Prospective decisions and the feedback record}
+For a new proposal we can vary all 45 attempts, including the first 15. This answers a different question from completing the nine proposals that stopped after one attempt per task. Fix the incumbent, assume independent candidate outcomes with common pass probability $p$, and enumerate the $2^{45}$ outcomes by counting equivalent states. Track total successes, improved tasks capped at two, a severe-loss indicator and first losses capped at three.
+
+\begin{center}
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}rrrr@{}}\toprule
+$p$ & With screen & Without screen & Passes lost to screen\\\midrule
+0.70 & 1.22--2.96\% & 1.81--3.05\% & 0.09--1.38 pp\\
+0.80 & 15.64--30.27\% & 20.74--31.01\% & 0.74--11.26 pp\\
+0.85 & 36.14--58.02\% & 43.94--59.04\% & 1.02--16.28 pp\\\bottomrule
+\end{tabular*}
+\captionof{table}{Acceptance probability over 109 possible incumbents. The final column subtracts probabilities within each profile before taking extrema. No weight is assigned to a profile.}
+\end{center}
+
+At $p=0.80$, take six tasks with three incumbent passes and nine with two. With 011 on all nine, acceptance is 30.27\%. Move one pass to the front on each of those nine, giving 110. Acceptance falls to 19.74\%. Without screening, both give 31.01\%. Only the order changed.
+
+If 26 independent proposals share a fixed acceptance probability $a$, the probability all fail is $(1-a)^{26}$. At $p=0.80$ this ranges from 0.0085\% to 1.20\%. At $p=0.70$ it ranges from 45.81\% to 72.62\%. Actual edits respond to previous failures and tasks vary in difficulty. Neither calculation diagnoses the historical stall.
+
+\head{What the controller says}
+In the public Pi implementation, the \gate{415-L445}{controller} counts paired losses. The \gate{726-L764}{generated report} also says the first mean must rise. In three offline fixtures, a seven-task incumbent passed three tasks on the first attempt. Candidates with three and one first passes lost zero and two comparisons respectively. Both continued to 21 recorded attempts. A candidate with four passes lost three comparisons and stopped at seven.
+
+A \href{https://github.com/AgentExams/RSIBench/pull/6}{proposed patch} corrects the explanation and reports the recorded count. It leaves these decisions unchanged. In a synthetic two-round trace, the second direct editor received rejection history in structured data. The erroneous Markdown appeared in a separate review bundle when review was enabled. These tests establish a reporting discrepancy in the inspected version. They cannot establish which message reached a historical editor or whether it affected an edit.
+
+\sect{What to record in the next search}
+Save the controller revision, valid task mask, ordered incumbent outcomes, candidate first results and all three loss counts before stopping. Preserve each attempt's identifier, including any deferred task. The three loss counts answer the column question without exposing task content. Then choose the follow-up to fit the decision.
+
+\textbf{Find a counterexample.} Complete a column-sensitive proposal such as A in Table 2 outside the official loop. Keep the same task identities and final rule. A win shows the screen excluded one proposal that would pass on those outcomes. A loss leaves the other stopped proposals unresolved.
+
+\textbf{Estimate the frequency.} Draw a simple random sample of stopped proposals and finish them regardless of the alternative columns. Record every task outcome and every final condition. Keep these results out of subsequent prompts and promotion decisions until the search ends. An estimate of performance on new work would also require protected tasks and independent searches.
+
+\head{Relation to earlier work}
+\src{11}{Zhang et al.} already describe the cached threshold and the regression veto. \href{https://arxiv.org/pdf/2612.12330v1\#page=15}{Williams (Table 7)} evaluates candidates on fresh data in a different system, finding 37 of 70 beneficial candidates rejected. \href{https://arxiv.org/pdf/2610.09239v1\#page=31}{Hu and Tang (Table 13)} compare alternative acceptance decisions on logged trajectories. \href{https://arxiv.org/pdf/2605.29668v3\#page=8}{Moll et al. (Table 5)} apply a common gate to five methods. \href{https://doi.org/10.5281/zenodo.24686629}{Yang et al. (Figure 9 and Table 8)} examine changes in testing allocation and compare frozen improvers on a fresh split. Our calculation isolates one choice among saved attempts. It cannot tell us whether a later editor proposes better changes.
+
+\head{Sources and reproducibility}
+\note{Zhang, Y. et al. (2026). \emph{RSIBench: Can AI Agents Improve Their Own Harnesses?} \src{19}{arXiv:2612.41450v1}, pp. 11, 19, 21 and 27. See also the authors' \href{https://rsigym.org/study-data.js}{online round table}. Section C.1 allows deferred training tasks. A different task mask, reused outcomes or a different screening rule could invalidate the reconstruction.}
+\note{The \code{README.md}{replication package, revision 5953f82}, includes source hashes, the \code{decision.py}{scorecards} and all \href{https://huggingface.co/datasets/muse26/rsibench-first-attempt}{derived tables}. Run \texttt{python3 -B reproduce.py} and \texttt{python3 -B -m unittest}. The optional source check reads the original PDF and website. The \code{controller/README.md}{controller fixtures} use synthetic outcomes.}
+\note{\textbf{Contributions.} Musa Emin Ozdem proposed examining the stopping logic and feedback, evaluated the two scorecards, and distinguished a targeted audit from representative follow-up. ChatGPT and Claude reviewed the initial research plan. OpenAI Codex and parallel agents extracted public data, developed and checked the bounds, ran offline fixtures, and prepared the code, figure and manuscript. No new model trials or independent human replication are claimed. This working paper has not been peer reviewed.}
+
+\sect{Replication record}
+\head{What the checks compare}
+The authors' PDF and website describe the same run. For each row we reconstruct integer counts from the printed score and repeat count. We check that both percentages and their difference round to the printed entries, using the underlying counts before rounding. The original task-level outcomes are unavailable in those two sources.
+
+The dynamic program and subset enumeration share the published inputs and the definition of the incumbent profiles. They use different outcome-counting methods. History checks reject swapped rounds and a reordered incumbent task list even when totals stay fixed. Regeneration catches a changed result even if its checksum is updated. Passing these tests does not establish which controller revision ran in the study.
+
+\head{Sources}
+\small
+\textbf{Zhang, Y., Cao, H., Gu, W., Xie, W., Zhang, H., Xie, Y., et al.} (2026).
+\href{https://arxiv.org/abs/2612.41450v1}{RSIBench: Can AI Agents Improve Their Own Harnesses?}
+arXiv:2612.41450v1. Section 4.5, Appendix B.3, Appendix C.1 and Table 13.
+
+\textbf{AgentExams} (2026). \href{https://github.com/AgentExams/RSIBench/tree/f4801adeb15c1274b773211faae27c38a45e24ce}{RSIBench software}. Public revision f4801ad. Paired first-repeat screen, final decision and feedback in the Pi performance gate.
+
+\textbf{Hu, L. and Tang, Y.} (2026). \href{https://arxiv.org/abs/2610.09239v1}{The Winner's Curse in LLM Self-Improvement Loops: Selection Noise, Lock-in, and Acceptance Rules}. arXiv:2610.09239v1. Tables 13--14.
+
+\textbf{Moll, J., Corbeil, J.-P., Pan, J., Hadamitzky, M., Rueckert, D., Adams, L. and Bressem, K.} (2026). \href{https://arxiv.org/abs/2605.29668v3}{GRASP: Gated Regression-Aware Skill Proposer for Self-Improving LLM Agents}. arXiv:2605.29668v3. Tables 4--5.
+
+\textbf{Williams, M.} (2026). \href{https://arxiv.org/abs/2612.12330v1}{A Seed Agent That Improves Its Own State: Guidance and Invention Across Seven Areas, with a Ten-Seed Replication and Preregistered Ablations}. arXiv:2612.12330v1. Table 7.
+
+\textbf{Yang, S., Jiang, F., Wang, J., Albert, P., Han, C., Hovy, E. and Monteil, J.} (2026).
+\href{https://doi.org/10.5281/zenodo.24686629}{RSI-Harness: Optimizing the Harness Optimizer via Recursive Self-Improvement}. Figure 9 and Table 8.
+
+\textbf{Ozdem, M. E.} (2026). \href{https://github.com/tirtilaklak/rsibench-first-attempt/tree/5953f8260ec0ddf2fe384f40cabe8625b0d24d69}{Replication software} and \href{https://huggingface.co/datasets/muse26/rsibench-first-attempt/tree/28baaf08a1810e25a15c2bdef0016f558b849273}{derived data} for \emph{What the First Attempt Decides in RSIBench}. ScienceToStartup.
+
+\vfill
+\href{https://sciencetostartup.com/research/recursive-self-improvement/}{Public abstract and replication invitation}\hfill
+\href{https://doi.org/10.5281/zenodo.25705642}{doi:10.5281/zenodo.25705642}
+\end{document}
