@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Cite the paper for the findings and specify the software tag when reproducing them."
+type: software
+title: "RSIBench first-attempt analysis"
+version: "1.0.0"
+date-released: "2026-12-28"
+license: MIT
+authors:
+  - family-names: Ozdem
+    given-names: Musa Emin
+    orcid: "https://orcid.org/0009-0002-9130-9101"
+repository-code: "https://github.com/tirtilaklak/rsibench-first-attempt"
+keywords: [RSIBench, recursive self-improvement, early stopping, agent evaluation, partial identification]
+preferred-citation:
+  type: report
+  title: "What the First Attempt Decides in RSIBench"
+  authors:
+    - family-names: Ozdem
+      given-names: Musa Emin
+      orcid: "https://orcid.org/0009-0002-9130-9101"
+  institution:
+    name: ScienceToStartup
+  year: 2026
+  month: 12
+  version: "1.0"
+  url: "https://sciencetostartup.com/research/recursive-self-improvement/"
