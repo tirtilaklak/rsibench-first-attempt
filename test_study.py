@@ -64,3 +64,13 @@ class StudyTests(unittest.TestCase):
                 '  '+f.name+'\n' for f in sorted(root.glob('*.csv'))))
             with self.assertRaisesRegex(ValueError,'Mismatch'):
                 reproduce.verify(root)
+
+
+class DecisionTests(unittest.TestCase):
+    def test_two_cases(self):
+        import decision as d
+        self.assertEqual(sum(x.count('1') for x in d.base),36)
+        for name,want in [('A',(4,0,0)),('B',(4,4,4))]:
+            c=d.proposals[name]
+            self.assertEqual(c.count('1'),11)
+            self.assertEqual(d.audit(d.base,c),(want,True))
