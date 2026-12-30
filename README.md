@@ -2,6 +2,8 @@
 
 **Musa Emin Ozdem** · ScienceToStartup · [ORCID](https://orcid.org/0009-0002-9130-9101)
 
+**[Try a two-minute decision](https://sciencetostartup.com/research/tools/participate/early-stopping/)** Would this edit pass the gate? This voluntary exercise uses a fictional case. Adults may try it once and keep their answer private.
+
 Round 9 and round 30 both show 73.33% in [RSIBench Table 13](https://arxiv.org/pdf/2612.41450v1#page=27). The first edit still had 30 untried attempts. The second had used its entire budget. How could a team tell whether to spend the next 30 attempts checking the first decision?
 
 [Working paper 1.1](manuscript/paper.pdf) · [DOI](https://doi.org/10.5281/zenodo.25708582) · [Study](https://sciencetostartup.com/research/recursive-self-improvement/) · [Try the scorecards](https://sciencetostartup.com/research/recursive-self-improvement/demo/) · [Dataset 1.1.0](https://huggingface.co/datasets/muse26/rsibench-first-attempt/tree/b281bd9bd1c6438199a8569d80795796575454a5) · [BibTeX](manuscript/citation.bib) · [Changes since 1.0](CHANGELOG.md)
@@ -112,3 +114,9 @@ If you can repeat the comparison on a second search, use the [public issue form]
 Musa Emin Ozdem selected the topic and proposed checking the stopping logic and feedback before increasing the minimum evaluation budget. He evaluated both scorecards and distinguished a targeted check from representative follow-up. ChatGPT and Claude reviewed the initial plan. OpenAI Codex and parallel agents performed source extraction, derivations, programming, fixture tests and drafting. No human replication or external peer review is claimed. This is an independent secondary analysis. No endorsement by the benchmark authors is implied.
 
 Original code is available under the [MIT license](LICENSE). Original explanatory text and derived tables use [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit the upstream authors for the source data and software. Their terms remain in force.
+
+## Source check · 30 December 2026
+
+Nine proposals stopped after one repeat, leaving 270 attempts under a 15-task schedule. Among 17 completed proposals after round four, 14 fell short of 36 passes and three tied.
+
+[Original source](https://arxiv.org/pdf/2612.41450v1#page=27) · [Check the calculation](https://sciencetostartup.com/research/tools/evidence/#rsibench-first-attempt) · [Study plan](https://sciencetostartup.com/research/tools/participate/protocol/)
