@@ -22,4 +22,6 @@ jobs:
       - run: python -B robustness.py
       - run: python -B reproduce.py --write
       - run: python -B manuscript/plot.py --check
+      - name: Check the decision analysis
+        run: python -B followup/decision/check.py
       - run: git diff --exit-code

@@ -8,6 +8,8 @@ Round 9 and round 30 both show 73.33% in [RSIBench Table 13](https://arxiv.org/p
 
 [Working paper 1.1](manuscript/paper.pdf) · [DOI](https://doi.org/10.5281/zenodo.25708582) · [Study](https://sciencetostartup.com/research/recursive-self-improvement/) · [Try the scorecards](https://sciencetostartup.com/research/recursive-self-improvement/demo/) · [Dataset 1.1.0](https://huggingface.co/datasets/muse26/rsibench-first-attempt/tree/b281bd9bd1c6438199a8569d80795796575454a5) · [BibTeX](manuscript/citation.bib) · [Changes since 1.0](CHANGELOG.md)
 
+**[New analysis · Which four stopped edits should get another 120 attempts?](followup/decision/README.md)** · [Reproduce offline](followup/decision/check.py)
+
 ## How a proposal can clear the screen and still lose
 
 [Follow-up analysis and checks](followup/README.md) · [Companion essay](https://musaeminozdem.com/writing/the-first-column)
