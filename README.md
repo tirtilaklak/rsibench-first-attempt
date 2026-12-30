@@ -6,6 +6,18 @@ Round 9 and round 30 both show 73.33% in [RSIBench Table 13](https://arxiv.org/p
 
 [Working paper 1.1](manuscript/paper.pdf) · [DOI](https://doi.org/10.5281/zenodo.25708582) · [Study](https://sciencetostartup.com/research/recursive-self-improvement/) · [Try the scorecards](https://sciencetostartup.com/research/recursive-self-improvement/demo/) · [Dataset 1.1.0](https://huggingface.co/datasets/muse26/rsibench-first-attempt/tree/b281bd9bd1c6438199a8569d80795796575454a5) · [BibTeX](manuscript/citation.bib) · [Changes since 1.0](CHANGELOG.md)
 
+## How a proposal can clear the screen and still lose
+
+[Follow-up analysis and checks](followup/README.md) · [Companion essay](https://musaeminozdem.com/writing/the-first-column)
+
+[Tobias Oberrauch’s earlier pull request](https://github.com/AgentExams/RSIBench/pull/4) identified the mismatch in the written protocol. [Pull request 6](https://github.com/AgentExams/RSIBench/pull/6) addresses the feedback the controller generates. Neither change supplies the missing attempts.
+
+OpenAI Codex agents prepared the follow-up for Musa Emin Ozdem. It has not had independent human review. The linked paper records the original contributions.
+
+[Eight studies of agent evaluation](https://sciencetostartup.com/research/agent-evaluation/)
+
+[SWE-CI](https://sciencetostartup.com/research/when-the-pass-count-holds/) · [SREGym](https://sciencetostartup.com/research/sre-incident-diagnosis/) · [RSIBench](https://sciencetostartup.com/research/recursive-self-improvement/) · [Ramsey checkpoints](https://sciencetostartup.com/research/scientific-discovery/) · [WebArena-Pro](https://sciencetostartup.com/research/computer-use/) · [DuplexWorld-Omni](https://sciencetostartup.com/research/multimodal-agents/) · [DivEMT and QE4PE](https://sciencetostartup.com/research/economically-valuable-knowledge-work/) · [MMLU-Pro debate](https://sciencetostartup.com/research/multi-agent-calibration/)
+
 ## Which decisions might change?
 
 We study GPT-5.6-Sol with Pi on Terminal in [Zhang et al., §4.5, Eq. 6 and Table 13](https://arxiv.org/pdf/2612.41450v1). We fix the proposals and the same saved incumbent after round four. We assume all 15 training tasks returned a valid binary score on every scheduled attempt. The loss-only screen stops exactly when the proposal fails at least three tasks the incumbent passed on its first attempt. We change just the saved incumbent attempt used for that comparison.

@@ -1,0 +1,38 @@
+{
+  "origin": "Synthetic continuation of Table 2 example A. No benchmark run.",
+  "id": "synthetic-A",
+  "incumbent_id": "synthetic-base",
+  "task_order": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15"
+  ],
+  "first_repeat": "a1",
+  "first_outcomes": "000011111111111",
+  "repeat_order": [
+    "a2",
+    "a3"
+  ],
+  "valid_masks": [
+    "111111111111111",
+    "111111111111111"
+  ],
+  "outcomes_by_repeat": [
+    "001110111111111",
+    "111110111111111"
+  ],
+  "passes": 26,
+  "denominator": 30
+}
