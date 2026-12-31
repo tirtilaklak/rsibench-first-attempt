@@ -1,0 +1,55 @@
+# An unchanged budget can hide 18 different decisions
+
+**Musa Emin Ozdem · ScienceToStartup · 30 December 2026**
+
+Suppose a benchmark team changes which saved attempt it uses to screen edits. The same number of edits earn another 30 attempts. Did the change matter?
+
+In rounds 5–30 of [RSIBench Table 13](https://arxiv.org/pdf/2612.41450v1#page=27), **the same budget allows anywhere from zero to 18 changed decisions, in pairs**. In the largest exchange, all nine early stops reopen and nine of the 17 completed edits stop early. The team still schedules 900 attempts across those 26 edits. Only eight edits keep their place in the group of 17.
+
+These are exact possibilities under the assumptions below. The table cannot tell us which edits would switch. No one ran the missing attempts here.
+
+## Two ways to read the same totals
+
+We use the [loss screen](https://github.com/AgentExams/RSIBench/blob/f4801adeb15c1274b773211faae27c38a45e24ce/rsibench/pi_source/performance_gate.py#L415-L445) from the original [study](https://doi.org/10.5281/zenodo.25708582). Each challenger makes one attempt on each of 15 tasks. A loss means the incumbent passed a task and the challenger failed it. Three or more losses stop the evaluation. Otherwise the challenger gets two more attempts on every task. Assume complete binary results and no extra first-mean condition. Keep the incumbent and the proposed edits fixed after round four. Replay the screen using the second saved incumbent attempt in place of the first.
+
+Here is a synthetic incumbent. Each digit records one attempt in order, with 1 for a pass. The only changes are on tasks 4 and 9.
+
+| Task | History A | History B |
+| --- | --- | --- |
+| 1 | 011 | 011 |
+| 2, 3, 5, 6 | 101 | 101 |
+| 4 | 101 | 110 |
+| 7, 8 | 110 | 110 |
+| 9 | 110 | 101 |
+| 10–15 | 111 | 111 |
+
+Both histories give the incumbent 14, 10 and 12 passes by repeat. Every task retains its total and its first outcome. We also keep **all the challenger records after round four identical** between histories.
+
+- In the [constructed round 9](example.csv), the challenger misses tasks 2, 9, 10 and 11. It loses all four on the first comparison. The second attempt gives it three losses in A and two in B. Only B reopens the edit.
+- In the constructed round 5, the challenger misses tasks 1, 4 and 10 on its first try. It loses two against the first column. The second column gives it two losses in A and three in B. Only B stops the edit.
+
+In A the switch changes no decisions. In B it changes 18. Both histories reproduce the published scores and first stated reasons for all 30 rounds under the original screen. The previous [17-of-18 bound](../../README.md#which-decisions-might-change) counts only early stops across **two** alternative columns. This check counts changes in both directions for **one** alternative.
+
+## Why the bounds are sharp
+
+If *r* edits reopen and *s* completed edits stop, the attempt count changes by 30 × (*r* − *s*). An unchanged count requires *r* = *s*. Since there were nine early stops, at most 18 decisions can change. Even in that case, actual costs could differ.
+
+The [construction](check.py) realizes all [180 pairs of counts](bounds.csv) with *r* from 0 through 9 and *s* from 0 through 17. It assigns each selected edit a first result that crosses the threshold. The remaining edits keep their original decision. Each pair has its own synthetic candidate records shared by A and B. Without a budget constraint, the change ranges from 510 fewer attempts to 270 more.
+
+As an exploratory check, freeze the [equal-budget example](example.json). Eight tasks have one pass left across repeats two and three. Five must fail on repeat two, giving [56 possible orders](alignments.csv). Of those, 25 leave the screen unchanged and one exchanges nine edits each way. These counts carry no probability weights.
+
+## Check an export locally
+
+If the ordered results exist, save paired losses for **every** edit, including the completed ones. Report how many changed in each direction. With only partial records, the local tool can enumerate the possibilities. Each task has zero, one or two passes left after the first repeat. Only tasks with one pass left have an unresolved order. The tool assigns enough of those passes to the second column to match its recorded total, using the same column for every edit.
+
+From the repository root with Python 3.11, run
+
+```sh
+python3 -B followup/order-check/check.py
+python3 -B followup/order-check/test_orders.py
+python3 -B followup/order-check/orders.py followup/order-check/example.json
+```
+
+For another fixed incumbent, copy the [synthetic input](example.json) locally. In the same task order, supply the incumbent's 15 first results as `first` and its 15 three-attempt task totals as `totals`. Set `second` to the integer number of passes on repeat two. In `candidates`, include each challenger's 15 first results, including repeated patterns. Exclude identifiers. The program reports only counts. It checks the screen under the stated assumptions. It cannot authenticate records or infer which reopened edits would win.
+
+[Local plan](plan.md) · [Source rounds](../../data/rounds.csv) · [Original validation code](../../compatible.py). The historical controller revision and ordered records remain unknown. OpenAI Codex prepared this analysis and code. The synthetic histories provide a mathematical check. They have no independent human review.

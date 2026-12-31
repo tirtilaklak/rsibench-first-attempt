@@ -24,4 +24,8 @@ jobs:
       - run: python -B manuscript/plot.py --check
       - name: Check the decision analysis
         run: python -B followup/decision/check.py
+      - name: Verify order check
+        run: |
+          python3 -BO followup/order-check/check.py
+          python3 -BO followup/order-check/test_orders.py
       - run: git diff --exit-code

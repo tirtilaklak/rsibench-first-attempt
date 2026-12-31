@@ -6,6 +6,8 @@
 
 **[Try a two-minute decision](https://sciencetostartup.com/research/tools/participate/early-stopping/)** Would this edit pass the gate? This voluntary exercise uses a fictional case. Adults may try it once and keep their answer private.
 
+**[How much can the screen change at the same cost in attempts?](followup/order-check/)** With 900 scheduled attempts, changing the saved repeat could reopen nine edits and stop nine others. Two synthetic histories match all 30 rounds. One changes no decisions and the other changes 18 of 26.
+
 Round 9 and round 30 both show 73.33% in [RSIBench Table 13](https://arxiv.org/pdf/2612.41450v1#page=27). The first edit still had 30 untried attempts. The second had used its entire budget. How could a team tell whether to spend the next 30 attempts checking the first decision?
 
 [Working paper 1.1](manuscript/paper.pdf) · [DOI](https://doi.org/10.5281/zenodo.25708582) · [Study](https://sciencetostartup.com/research/recursive-self-improvement/) · [Try the scorecards](https://sciencetostartup.com/research/recursive-self-improvement/demo/) · [Dataset 1.1.0](https://huggingface.co/datasets/muse26/rsibench-first-attempt/tree/b281bd9bd1c6438199a8569d80795796575454a5) · [BibTeX](manuscript/citation.bib) · [Changes since 1.0](CHANGELOG.md)
