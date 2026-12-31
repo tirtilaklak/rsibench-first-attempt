@@ -2,6 +2,8 @@
 
 **Musa Emin Ozdem** · ScienceToStartup · [ORCID](https://orcid.org/0009-0002-9130-9101)
 
+[NIH contributors to the paper](CREDITS.md)
+
 **[Try a two-minute decision](https://sciencetostartup.com/research/tools/participate/early-stopping/)** Would this edit pass the gate? This voluntary exercise uses a fictional case. Adults may try it once and keep their answer private.
 
 Round 9 and round 30 both show 73.33% in [RSIBench Table 13](https://arxiv.org/pdf/2612.41450v1#page=27). The first edit still had 30 untried attempts. The second had used its entire budget. How could a team tell whether to spend the next 30 attempts checking the first decision?

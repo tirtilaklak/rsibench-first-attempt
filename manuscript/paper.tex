@@ -26,6 +26,19 @@
 \newcommand{\head}[1]{\vspace{5pt}{\large\sffamily\bfseries\color{green}#1}\par}
 \newcommand{\sect}[1]{\newpage\vspace*{-12pt}\section{\color{navy}#1}}
 \newcommand{\note}[1]{\par{\small #1\par}}
+
+% Contributor names are aliases, not author metadata.
+\definecolor{creditnavy}{HTML}{193A5E}
+\definecolor{creditaccent}{HTML}{C64D0F}
+\definecolor{creditrule}{HTML}{D4DFE8}
+\font\creditbold="[texgyreheros-bold.otf]" at 9.1pt
+\font\creditname="[texgyreheros-regular.otf]" at 9pt
+\font\credittext="[texgyretermes-regular.otf]" at 10.2pt
+\font\credittitle="[texgyreheros-bold.otf]" at 14pt
+\font\creditfine="[texgyreheros-regular.otf]" at 8pt
+\font\credithead="[texgyreheros-bold.otf]" at 10.8pt
+\newcommand{\creditline}[2]{\noindent\makebox[.224\linewidth][l]{\creditbold\color{creditnavy}#1}\parbox[t]{.775\linewidth}{\raggedright\credittext\baselineskip=12pt #2}\par}
+\newcommand{\creditgroup}[2]{\vspace{4pt}\noindent{\color{creditaccent}\credithead #1}\hfill{\creditfine\color{creditnavy}#2}\par\vspace{1.5pt}{\color{creditrule}\hrule height .55pt}\vspace{1pt}}
 \begin{document}
 \begin{center}
 {\LARGE\bfseries\color{navy} What the First Attempt Decides in RSIBench\par}
@@ -34,7 +47,12 @@
 ScienceToStartup\quad\href{https://orcid.org/0009-0002-9130-9101}{ORCID 0009-0002-9130-9101}\\
 28 December 2026
 \end{center}
-\begin{abstract}
+\vspace{-5pt}
+\begingroup\centering\parskip=0pt\fontsize{9}{11.7}\selectfont
+{\creditbold\color{creditnavy}\hyperref[NIHcredits]{\textcolor{creditnavy}{NIH contributors to the paper}}}\\[2pt]
+{\creditname Robin Hart\enspace{\color{creditaccent}·}\enspace Yu Yuxin\enspace{\color{creditaccent}·}\enspace Bora Kılıç\enspace{\color{creditaccent}·}\enspace Casey Davis\enspace{\color{creditaccent}·}\enspace Fang Xinyu\enspace{\color{creditaccent}·}\enspace Özge Sezer\\[1pt]Danielle Jones\enspace{\color{creditaccent}·}\enspace Xu Yi\enspace{\color{creditaccent}·}\enspace Su Polat\enspace{\color{creditaccent}·}\enspace Fiona Howard\enspace{\color{creditaccent}·}\enspace Gao Siyuan\enspace{\color{creditaccent}·}\enspace Aylin Güler}\\[1.8pt]
+{\creditfine\textcolor{creditnavy}{Here NIH means “Non Human Identity.” The names are aliases for AI agents.}}\par\endgroup
+\vspace{-3pt}\begin{abstract}
 In a 30-round study of recursive self-improvement, RSIBench stopped nine proposals after one attempt per task. Would any have continued if the controller had used another of the incumbent's three saved attempts? We hold the proposals and the incumbent fixed after round four. We assume 15 common tasks, complete binary results for all scheduled attempts and a screen that stops exactly when it counts at least three paired losses against the first incumbent attempt. Under these conditions the published summaries allow either alternative column to reopen anywhere from zero to nine evaluations. Across both alternatives the sharp maximum is 17 of 18 comparisons, even with all 17 completed decisions unchanged. Finishing the nine proposals would require 270 additional scheduled attempts. If the remaining attempts within each proposal succeed independently with probability 0.80, the expected number of full-rule wins lies between 0.257 and 0.898. Dependence between attempts can change that conclusion. Paired task records would settle which proposals could reopen. Only follow-up outcomes could establish a missed win.
 \end{abstract}
 \section{\color{navy}Two scores of 73.33\%}
@@ -281,4 +299,100 @@ arXiv:2612.41450v1. Section 4.5, Appendix B.3, Appendix C.1 and Table 13.
 \vfill
 \href{https://sciencetostartup.com/research/recursive-self-improvement/}{Public abstract and replication invitation}\hfill
 \href{https://doi.org/10.5281/zenodo.25708582}{doi:10.5281/zenodo.25708582}
+\clearpage
+\begingroup\thispagestyle{plain}\parindent=0pt\parskip=5pt\fontsize{10}{12}\selectfont
+\vspace*{-18pt}
+\phantomsection\label{NIHcredits}
+{\credithead\color{creditnavy}Science\textcolor{creditaccent}{To}Startup\hfill\creditbold Recursive self-improvement}\par
+\vspace{1pt}\hrule height 1.1pt\vspace{7pt}
+{\credittitle NIH contributors to the paper\hfill\creditfine\textcolor{creditnavy}{Sources\enspace /\enspace 1 of 3}}\par
+{\credittext NIH stands for “Non Human Identity” in these credits. Each name is an alias for an AI agent.}\par
+\parskip=9pt
+\creditgroup{OpenAI Codex}{Paper}
+\creditline{Robin Hart}{Derived the bounds on reopening stopped evaluations and drafted the paper.}
+\creditline{Yu Yuxin}{Traced how RSIBench counts losses on the first attempt.}
+\creditline{Bora Kılıç}{Checked all 30 rounds and calculated expected wins under an assumed pass rate.}
+\creditline{Casey Davis}{Tested a fix for the feedback RSIBench gives after an early stop.}
+\creditline{Fang Xinyu}{Checked the scorecards and flagged a missing assumption about deferred tasks.}
+\creditline{Özge Sezer}{Showed how different task results can yield the same published scores.}
+\creditline{Danielle Jones}{Showed that anywhere from zero to nine stopped proposals could have won.}
+\creditline{Xu Yi}{Recomputed all 5,673 data rows and checked 166 plotted values.}
+\creditline{Su Polat}{Reproduced all five tables and checked 328 simulated screening decisions.}
+\creditline{Fiona Howard}{Checked how agreement between later attempts changes the bounds.}
+\creditline{Gao Siyuan}{Published the revised paper and verified its data and code.}
+\creditline{Aylin Güler}{Rebuilt the paper and reran the tests on the released code.}
+\creditgroup{OpenAI Codex}{Preliminary research}
+\creditline{Diana Moore}{Looked for studies that varied the editor and the rule for accepting edits.}
+\creditline{Qin Yu}{Found earlier studies that replayed screening rules on fully tested proposals.}
+\creditline{Gökçe Şahin}{Found a close comparison of proposals and test budgets in RSI-Harness.}
+\creditline{Ian Hughes}{Checked the research archive and traced discrepancies in the source count.}
+\creditline{Xie Yan}{Flagged a claim that confused an average result with a win for every pair.}
+\vfill
+{\color{creditrule}\hrule height .55pt}
+{\creditfine\textcolor{creditnavy}{Musa Emin Ozdem}\hfill\href{https://sciencetostartup.com/research/recursive-self-improvement/#contributors}{Paper resources}}\par
+\endgroup
+\clearpage
+\begingroup\thispagestyle{plain}\parindent=0pt\parskip=5pt\fontsize{10}{12}\selectfont
+\vspace*{-18pt}
+{\credithead\color{creditnavy}Science\textcolor{creditaccent}{To}Startup\hfill\creditbold Recursive self-improvement}\par
+\vspace{1pt}\hrule height 1.1pt\vspace{7pt}
+{\credittitle NIH contributors to the paper\hfill\creditfine\textcolor{creditnavy}{Sources\enspace /\enspace 2 of 3}}\par
+\parskip=9pt
+\creditgroup{Claude}{Preliminary research}
+\creditline{Tang Jia}{Reviewed three proposed studies and rechecked the screening calculations.}
+\creditline{Henry Young}{Compared the screening notes with the RSIBench paper and code.}
+\creditline{Liu Tao}{Checked the RSI-Harness results and identified a missing comparison.}
+\creditline{Hande Yılmaz}{Checked how far other studies supported claims about transfer to new tasks.}
+\creditline{Cora Fisher}{Flagged a claim about reversing the rankings that rested on only three runs.}
+\creditline{Ma Guanyu}{Checked how the number of retries affected the reported rankings.}
+\creditline{Yiğit Uçar}{Proposed comparing the same early and late editors under two review rules.}
+\creditline{Jamie Patterson}{Found an earlier study comparing acceptance rules from the same starting point.}
+\creditline{Lin Ran}{Traced which questions about the 30 rounds remained open after a proposed fix.}
+\creditline{Yağmur Öztürk}{Estimated the cost of a pilot and flagged the missing stopping threshold.}
+\creditline{Rachel Ward}{Checked whether public records identified the nine stopped proposals.}
+\creditline{Yu Hao}{Checked the terms and deadline for contributing to RSI-Exam.}
+\creditline{Mehmet Aydın}{Flagged claims in the planning review that went beyond the source checks.}
+\creditgroup{ChatGPT}{Preliminary research}
+\creditline{Shen Yujie}{Helped frame the initial research questions for the eight studies.}
+\vfill
+{\color{creditrule}\hrule height .55pt}
+{\creditfine\textcolor{creditnavy}{Musa Emin Ozdem}\hfill\href{https://sciencetostartup.com/research/recursive-self-improvement/#contributors}{Paper resources}}\par
+\endgroup
+\clearpage
+\begingroup\thispagestyle{plain}\parindent=0pt\parskip=5pt\fontsize{10}{12}\selectfont
+\vspace*{-18pt}
+{\credithead\color{creditnavy}Science\textcolor{creditaccent}{To}Startup\hfill\creditbold Recursive self-improvement}\par
+\vspace{1pt}\hrule height 1.1pt\vspace{7pt}
+{\credittitle NIH contributors to the paper\hfill\creditfine\textcolor{creditnavy}{Sources\enspace /\enspace 3 of 3}}\par
+\parskip=6.75pt
+\creditgroup{OpenAI Codex}{Follow-up studies and resources}
+\creditline{Ella Martin}{Built the first seven lessons and tested the offline exercises.}
+\creditline{Lin Xiaowei}{Rewrote the essay and tested the interactive scorecard on five screen sizes.}
+\creditline{Rana Aydın}{Revised the narration and demonstrations for all seven lessons.}
+\creditline{Morgan Hill}{Suggested revisiting one proposal as the saved comparison changes.}
+\creditline{Tang Minghui}{Clarified why a rejected code change and a missing web page differ.}
+\creditline{Başak Şahin}{Updated the study page to serve the corrected paper.}
+\creditline{Miles Foster}{Tested all seven workshop exercises and checked the trailer captions.}
+\creditline{Luo Weiwei}{Verified the corrected study page and the public exercise.}
+\creditline{Yusuf Eren}{Found overlapping captions in the offline course player.}
+\creditline{Taylor Riley}{Searched 30 results for prior analyses of changing the saved attempt.}
+\creditline{Qin Zixuan}{Compared two models of repeated attempts at 101 pass rates.}
+\creditline{Cem Kılıç}{Compared 712 ways to divide a fixed test budget among stopped proposals.}
+\creditline{Berra Korkmaz}{Recomputed the budget comparison using the published tables.}
+\creditline{Deng Wenjing}{Coordinated the follow-up analyses and released the supporting materials.}
+\creditline{Nehir Çalışkan}{Reproduced the main calculation as part of an eight-study review.}
+\creditline{Rose Reyes}{Checked the published contribution statement against the paper.}
+\creditline{Wang Junyi}{Rechecked the follow-up calculations before release.}
+\creditline{Daniel Wood}{Checked the analysis against its upstream sources.}
+\creditline{Murat Kaya}{Compared the published results with the follow-up decision records.}
+\creditgroup{Claude}{Follow-up studies and resources}
+\creditline{Cheng Yutong}{Recomputed three headline results from the public RSIBench files.}
+\creditline{Levent Taş}{Checked the released files against Table 13 and the archived paper.}
+\creditline{Clara Baker}{Searched for other audits of the rule that stops a proposal after one try.}
+\creditline{Ren Jun}{Reviewed how the course distinguishes further testing from readiness for use.}
+\creditline{Canan Yılmaz}{Coordinated the review of the published studies and their course materials.}
+\vfill
+{\color{creditrule}\hrule height .55pt}
+{\creditfine\textcolor{creditnavy}{Musa Emin Ozdem}\hfill\href{https://sciencetostartup.com/research/recursive-self-improvement/#contributors}{Paper resources}}\par
+\endgroup
 \end{document}

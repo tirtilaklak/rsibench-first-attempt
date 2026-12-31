@@ -6,4 +6,4 @@ From this directory run `python3 -B plot.py --check` to compare Figure 1 with th
 
 The two inputs for a fresh build are `paper.tex` and `curves.tex`. If using the standalone source ZIP, extract both in the same directory and run `tectonic paper.tex`. A clean rebuild may change metadata, timestamps or font versions. For the archived PDF compare against the SHA-256 below.
 
-    9512bf30fed662ca1aa5e2729a1001eb46099df4f98971ec63ca4212a3951ce3  paper.pdf
+    a4056737b5d842c62d89a39619128fdc1a8a947688d2716e9d564bd7e258bfaa  paper.pdf
