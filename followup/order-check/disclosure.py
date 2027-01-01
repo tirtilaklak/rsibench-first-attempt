@@ -70,7 +70,18 @@ def render():
         totals[sum(a and not b for a, b in zip(baseline, answer)),
                sum(b and not a for a, b in zip(baseline, answer))] += 1
     with (HERE / 'alignments.csv').open(encoding='utf8') as f:
-        reference = Counter((int(x['reopened']), int(x['new_stops'])) for x in csv.DictReader(f))
+        records = list(csv.DictReader(f, strict=True))
+        reference = Counter((int(x['reopened']), int(x['new_stops'])) for x in records)
+    expected = {}
+    for subset, answer in cases.items():
+        missed = set(free) - subset
+        label = ' '.join(f'T{i+1:02d}' for i in sorted(missed))
+        opened = sum(a and not b for a, b in zip(baseline, answer))
+        blocked = sum(b and not a for a, b in zip(baseline, answer))
+        expected[label] = (opened, blocked, (opened - blocked) * 30)
+    actual = {x['second_attempt_missed_tasks']: (int(x['reopened']), int(x['new_stops']),
+              int(x['net_attempts'])) for x in records}
+    need(len(records) == len(actual) and actual == expected, 'Inconsistent alignment row')
     need(totals == reference and len(cases) == 56, 'Order counts differ')
     need(len(set(cases.values())) == 9, 'Number of distinct schedules differs')
 
