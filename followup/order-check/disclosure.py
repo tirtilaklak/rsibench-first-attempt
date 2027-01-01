@@ -38,9 +38,20 @@ def verify_formula(cases):
              'Task formula gives the wrong round identities')
 
 
+def validate_input(d):
+    for k, digits in (("totals","0123"), ("first","01")):
+        s = d[k]
+        need(isinstance(s, str) and len(s) == 15 and set(s) <= set(digits), "Invalid "+k)
+    need(all(isinstance(x, str) and len(x) == 15 and set(x) <= {"0","1"}
+             for x in d["candidates"]), "Nonbinary candidate")
+    need(all(0 <= int(t)-int(f) <= 2 for t,f in zip(d["totals"],d["first"],strict=True)),
+         "Infeasible remaining repeats")
+
+
 def render():
     # Read the task-level synthetic example, keeping the identity of each edit.
     d = json.loads((HERE / 'example.json').read_text())
+    validate_input(d)
     candidates = d['candidates']
     need(len(candidates) == 26 and all(len(row) == 15 for row in candidates), 'Wrong edits')
     remaining = [int(t) - int(f) for t, f in zip(d['totals'], d['first'])]

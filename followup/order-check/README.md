@@ -96,3 +96,7 @@ What if the only available question is whether a particular edit stopped? In the
 The 24 counts individual questions, not storage bits. For this example a 26-bit mask in round order is easier to exchange. Two teams can compare it directly and locate every changed decision. To judge an edit, keep its stable identifier and both paired losses as well. This is a conditional bound across constructed histories. It does not recover the historical order or imply that every list is possible for one fixed underlying record.
 
 Run `python3.11 -IBO decision_check.py` in this folder for the [offline calculation](decision_check.py). This exploratory check uses existing records. OpenAI Codex prepared it for Musa Emin Ozdem with input from GPT-6.2 Sol and GPT-6.1 Terra.
+
+### Reuse check
+
+The decoder now rejects an extra character in a task total and nonbinary candidate flags. A second check requires the exact set of 56 alignment keys. A duplicate can no longer take the place of a missing alignment while preserving the count. The released counts are unchanged.

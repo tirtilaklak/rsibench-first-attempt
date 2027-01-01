@@ -97,7 +97,9 @@ def fixed_example():
 def verify_cases(cases):
     """Compare the JSON-based result with the independently labeled CSV result."""
     expected, _ = fixed_example()
-    require(len(cases) == len(expected), 'Wrong alignment count')
+    allowed = {frozenset(i - 1 for i in key) for key in expected}
+    require(all(type(k) is frozenset and all(type(i) is int for i in k) for k in cases)
+            and set(cases) == allowed, 'Wrong alignment keys')
     for key, flags in cases.items():
         require(len(flags) == 26 and all(type(v) is bool for v in flags), 'Invalid stop flags')
         actual = frozenset(j for j, take in zip(ROUNDS, flags) if take)

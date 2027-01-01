@@ -24,6 +24,15 @@ class TestOrders(unittest.TestCase):
         # possible stopped/continued pair. All mutations preserve stop counts.
         cases = {frozenset(t - 1 for t in tasks): tuple(i in stops for i in range(5, 31))
                  for tasks, stops in fixed_example()[0].items()}
+        from disclosure import validate_input
+        copy = dict(cases)
+        del copy[frozenset((3,6,7))]
+        copy[(6,7,8,8)] = cases[frozenset((6,7,8))]
+        with self.assertRaises(ValueError):
+            verify_cases(copy)
+        source = json.loads((HERE / "example.json").read_text())
+        with self.assertRaises(ValueError):
+            validate_input(dict(source, totals=source["totals"]+"0"))
         verify_formula(cases)
         verify_cases(cases)
         for row, answer in cases.items():
