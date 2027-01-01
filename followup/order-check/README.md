@@ -38,6 +38,33 @@ The [construction](check.py) realizes all [180 pairs of counts](bounds.csv) with
 
 As an exploratory check, freeze the [equal-budget example](example.json). Eight tasks have one pass left across repeats two and three. Five must fail on repeat two, giving [56 possible orders](alignments.csv). Of those, 25 leave the screen unchanged and one exchanges nine edits each way. These counts carry no probability weights.
 
+## How much of the missing order would settle the question?
+
+The 56 orders in the synthetic example give **nine different schedules** for the 26 edits. A schedule records which edits stop, including the identities of edits that exchange places. A single total can hide those differences.
+
+Suppose a maintainer must choose in advance which second-repeat results to recover. Six task results can settle every decision here. Only two choices of six work for every possible order.
+
+- Tasks 2, 3, 4, 5, 6 and 9
+- Tasks 3, 4, 5, 6, 7 and 8
+
+### Why those two sets?
+
+In the [26 synthetic edits](example.json), exactly three of tasks 2 through 9 pass on repeat two. The other seven passes are fixed. To reconstruct the schedule, ask five yes-or-no questions about the three uncertain passes.
+
+- Did task 4 pass? This determines nine edits.
+- Did 2 or 9 pass? This determines two.
+- Did any of 2, 9 or 3 pass? This determines another two.
+- Did any of 2, 9, 3 or 5 pass? This determines four.
+- Did any of 2, 9, 3, 5 or 6 pass? This determines one.
+
+The other eight edits never stop. The last four questions form a chain. Once the answer is yes, every longer list also gives yes. Each of the four possible first yeses can occur with or without task 4. If all four answers are no, the three passes must be 4, 7 and 8. That makes nine schedules.
+
+To leave two tasks hidden, trading a pass between them must always leave the answers unchanged. Only 2 and 9, or 7 and 8, meet that test. To check it, hold two passes fixed on other tasks and trade the third between the hidden pair. The [program](disclosure.py) finds a schedule change for each of the other 26 pairs. Every group of three hidden tasks contains such a pair, so five fixed checks cannot suffice.
+
+The [calculation](disclosure.py) checks [all 256 subsets](disclosure.csv) of the eight ambiguous tasks. For each subset, group orders that agree on all the recovered results. The subset works if every group has one schedule. As a cross-check, each pair of orders with different schedules must disagree on at least one recovered task.
+
+This exploratory check was added on 1 January 2027. It uses only the fixed synthetic candidate records. It does not establish how many results a maintainer would need in RSIBench. The calculation considers sets chosen in advance.
+
 ## Check an export locally
 
 If the ordered results exist, save paired losses for **every** edit, including the completed ones. Report how many changed in each direction. With only partial records, the local tool can enumerate the possibilities. Each task has zero, one or two passes left after the first repeat. Only tasks with one pass left have an unresolved order. The tool assigns enough of those passes to the second column to match its recorded total, using the same column for every edit.
@@ -47,9 +74,12 @@ From the repository root with Python 3.11, run
 ```sh
 python3 -B followup/order-check/check.py
 python3 -B followup/order-check/test_orders.py
+python3 -B followup/order-check/disclosure.py
 python3 -B followup/order-check/orders.py followup/order-check/example.json
 ```
 
-For another fixed incumbent, copy the [synthetic input](example.json) locally. In the same task order, supply the incumbent's 15 first results as `first` and its 15 three-attempt task totals as `totals`. Set `second` to the integer number of passes on repeat two. In `candidates`, include each challenger's 15 first results, including repeated patterns. Exclude identifiers. The program reports only counts. It checks the screen under the stated assumptions. It cannot authenticate records or infer which reopened edits would win.
+For another fixed incumbent, copy the [synthetic input](example.json) locally. In the same task order, supply the incumbent's 15 first results as `first` and its 15 three-attempt task totals as `totals`. Set `second` to the integer number of passes on repeat two. In `candidates`, include each challenger's 15 first results, including repeated patterns. Optionally add `observed` with 15 characters for the second incumbent repeat. Use `1` for a pass, `0` for a failure and `?` for an unknown result. For example, `?00000??1??????` reveals the first set of six outcomes in history A. Those six entries imply zero changes. Use `?00100??0??????` for history B. The same six task positions then imply nine reopened edits and nine new stops. Both histories schedule 900 attempts. The test suite checks each partial input against its full second repeat. The tool rejects results that contradict task totals or the repeat total. Exclude identifiers. The program reports only counts. It checks the screen under the stated assumptions. It cannot authenticate records or infer which reopened edits would win.
 
 [Local plan](plan.md) · [Source rounds](../../data/rounds.csv) · [Original validation code](../../compatible.py). The historical controller revision and ordered records remain unknown. OpenAI Codex prepared this analysis and code. The synthetic histories provide a mathematical check. They have no independent human review.
+
+*1 January 2027. GPT-6.2 Sol and GPT-6.1 Terra reviewed selected passages and calculations. These automated checks add no independent human observations.*

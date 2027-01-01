@@ -1,0 +1,91 @@
+"""Find a smallest fixed set of second-repeat outcomes that determines all decisions."""
+import csv
+import io
+import json
+import sys
+from collections import Counter
+from itertools import combinations
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def render():
+    # Read the task-level synthetic example, keeping the identity of each edit.
+    d = json.loads((HERE / 'example.json').read_text())
+    candidates = d['candidates']
+    need(len(candidates) == 26 and all(len(row) == 15 for row in candidates), 'Wrong edits')
+    remaining = [int(t) - int(f) for t, f in zip(d['totals'], d['first'])]
+    free = [i for i, v in enumerate(remaining) if v == 1]
+    need(free == list(range(1, 9)), 'Unexpected free tasks')
+    forced = {i for i, v in enumerate(remaining) if v == 2}
+    first = {i for i, v in enumerate(d['first']) if v == '1'}
+
+    def decisions(passed):
+        return tuple(sum(row[i] == '0' for i in passed) >= 3 for row in candidates)
+
+    baseline = decisions(first)
+    cases = {}
+    totals = Counter()
+    for subset in combinations(free, d['second'] - len(forced)):
+        bits = frozenset(subset)
+        answer = decisions(forced | bits)
+        cases[bits] = answer
+        totals[sum(a and not b for a, b in zip(baseline, answer)),
+               sum(b and not a for a, b in zip(baseline, answer))] += 1
+    with (HERE / 'alignments.csv').open(encoding='utf8') as f:
+        reference = Counter((int(x['reopened']), int(x['new_stops'])) for x in csv.DictReader(f))
+    need(totals == reference and len(cases) == 56, 'Order counts differ')
+    need(len(set(cases.values())) == 9, 'Number of distinct schedules differs')
+
+    # Two calculations. Every pair with different schedules must be separated.
+    # Equivalently, each group of identical observations must have one schedule.
+    conflicts = {x ^ y for x, y in combinations(cases, 2) if cases[x] != cases[y]}
+    interchangeable = set()
+    for x, y in combinations(free, 2):
+        pair = {x, y}
+        if all(cases[frozenset(rest) | {x}] == cases[frozenset(rest) | {y}]
+               for rest in combinations(set(free) - pair, 2)):
+            interchangeable.add((x+1, y+1))
+    need(interchangeable == {(2, 9), (7, 8)}, 'Different interchangeable tasks')
+    for row, answer in cases.items():
+        tasks = {i+1 for i in row}
+        questions = [{4}, {2, 9}, {2, 9, 3}, {2, 9, 3, 5}, {2, 9, 3, 5, 6}]
+        expected = sum(n for n, q in zip([9, 2, 2, 4, 1], questions) if tasks & q)
+        need(expected == sum(answer), 'Task formula differs from the gate')
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator='\n')
+    writer.writerow(['fixed_tasks_to_check', 'choices', 'sufficient_choices', 'smallest_sets'])
+    best = []
+    for n in range(len(free) + 1):
+        choices = list(combinations(free, n))
+        sufficient = []
+        for subset in choices:
+            keys = set(subset)
+            separated = all(keys & gap for gap in conflicts)
+            projected = {row & keys for row in cases}
+            with_schedule = {(row & keys, value) for row, value in cases.items()}
+            need(separated == (len(projected) == len(with_schedule)), 'Conflicting certificates')
+            if separated:
+                sufficient.append(subset)
+        smallest = ''
+        if sufficient and not best:
+            best = sufficient
+            smallest = ' | '.join(' '.join(f'T{i+1:02}' for i in key) for key in best)
+        writer.writerow([n, len(choices), len(sufficient), smallest])
+    need(best == [(1, 2, 3, 4, 5, 8), (2, 3, 4, 5, 6, 7)], 'Different minimum sets')
+    return out.getvalue().encode()
+
+
+if __name__ == '__main__':
+    result = render()
+    path = HERE / 'disclosure.csv'
+    if sys.argv[1:] == ['--write']:
+        path.write_bytes(result)
+    need(path.read_bytes() == result, 'Changed disclosure table')
+    print('Verified all 256 fixed choices for 56 orders and nine schedules.')

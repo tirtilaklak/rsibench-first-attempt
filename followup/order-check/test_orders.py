@@ -9,7 +9,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from orders import outcomes
+from orders import outcomes, read_record
 
 
 class TestOrders(unittest.TestCase):
@@ -81,6 +81,46 @@ class TestOrders(unittest.TestCase):
         self.assertEqual(outcomes('1'*15, '3'*15, 15, ['0'*15]), {(0, 0): 1})
         self.assertEqual(outcomes('1'*15, '1'*15, 0, ['0'*15]), {(1, 0): 1})
         self.assertEqual(outcomes('0'*15, '2'*15, 15, ['0'*15]), {(0, 1): 1})
+
+    def test_observed_tasks(self):
+        # Check every compatible observation pattern on the eight free tasks.
+        from itertools import combinations
+        data = json.loads((HERE/'example.json').read_text(encoding='utf8'))
+        with (HERE/'alignments.csv').open(encoding='utf8') as src:
+            rows = list(csv.DictReader(src))
+        for n in range(9):
+            for subset in combinations(range(1, 9), n):
+                groups = {}
+                for row in rows:
+                    missed = {int(t[1:])-1 for t in row['second_attempt_missed_tasks'].split()}
+                    mask = ''.join('?' if i not in subset else str(int(i not in missed))
+                                   for i in range(15))
+                    groups.setdefault(mask, Counter())[int(row['reopened']), int(row['new_stops'])] += 1
+                for mask, expected in groups.items():
+                    self.assertEqual(outcomes(**data, observed=mask), expected)
+
+    def test_disclosed_histories(self):
+        from check import A, B
+        data = read_record((HERE/'example.json').read_text(encoding='utf8'))
+        for panel, mask, expected in [(A, '?00000??1??????', (0, 0)),
+                                      (B, '?00100??0??????', (9, 9))]:
+            full = ''.join(row[1] for row in panel)
+            for observed in (full, mask):
+                self.assertEqual(outcomes(**data, observed=observed), {expected: 1})
+
+    def test_conflicting_observations(self):
+        data = json.loads((HERE/'example.json').read_text(encoding='utf8'))
+        for mask in ['?', 'X'*15, '0'+'?'*14, '?'+'1'*4+'?'*10, '?'+'0'*6+'?'*8]:
+            with self.assertRaises(ValueError):
+                outcomes(**data, observed=mask)
+        self.assertEqual(outcomes(**data, observed='?'*15), outcomes(**data))
+
+    def test_input_fields(self):
+        text = (HERE/'example.json').read_text(encoding='utf8')
+        self.assertEqual(read_record(text), json.loads(text))
+        for extra in ['"second":5', '"observed":null', '"identifier":1']:
+            with self.assertRaises(ValueError):
+                read_record('{' + extra + ',' + text.split('{', 1)[1])
 
     def test_invalid(self):
         valid = ['0'*15, '1'*15, 8, ['1'*15]]

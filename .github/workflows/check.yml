@@ -26,6 +26,7 @@ jobs:
         run: python -B followup/decision/check.py
       - name: Verify order check
         run: |
-          python3 -BO followup/order-check/check.py
-          python3 -BO followup/order-check/test_orders.py
+          python -BO followup/order-check/check.py
+          python -IBO followup/order-check/disclosure.py
+          python -IBO followup/order-check/test_orders.py
       - run: git diff --exit-code
