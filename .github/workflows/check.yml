@@ -22,6 +22,8 @@ jobs:
       - run: python -B robustness.py
       - run: python -B reproduce.py --write
       - run: python -B manuscript/plot.py --check
+      - name: Verify the decision comparison
+        run: python -IBO followup/order-check/decision_check.py
       - name: Check the decision analysis
         run: python -B followup/decision/check.py
       - name: Verify order check

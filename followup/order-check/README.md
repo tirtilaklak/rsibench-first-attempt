@@ -86,3 +86,13 @@ For another fixed incumbent, copy the [synthetic input](example.json) locally. I
 [Local plan](plan.md) · [Source rounds](../../data/rounds.csv) · [Original validation code](../../compatible.py). The historical controller revision and ordered records remain unknown. OpenAI Codex prepared this analysis and code. The synthetic histories provide a mathematical check. They have no independent human review.
 
 *1 January 2027. GPT-6.2 Sol and GPT-6.1 Terra reviewed selected passages and calculations. These automated checks add no independent human observations.*
+
+## How much would a maintainer need to record?
+
+Assume we know the nine original stops among 26 rounds and have no further constraints on their identities. Knowing that five edits reopened and five others stopped leaves **779,688 possible stop lists** across the synthetic constructions. A fixed-length index into the lists takes 20 bits, since 19 bits allow only 524,288 choices. That index assumes both teams know the same ordering, the original list and the two counts.
+
+What if the only available question is whether a particular edit stopped? In the worst case it takes **24 questions**. Within the original nine stops, ask about eight and infer the last from the count. Within the other 17, ask about 16. Each group can keep a yes and a no unresolved until only two edits remain. Asking about the other group cannot settle their identities.
+
+The 24 counts individual questions, not storage bits. For this example a 26-bit mask in round order is easier to exchange. Two teams can compare it directly and locate every changed decision. To judge an edit, keep its stable identifier and both paired losses as well. This is a conditional bound across constructed histories. It does not recover the historical order or imply that every list is possible for one fixed underlying record.
+
+Run `python3.11 -IBO decision_check.py` in this folder for the [offline calculation](decision_check.py). This exploratory check uses existing records. OpenAI Codex prepared it for Musa Emin Ozdem with input from GPT-6.2 Sol and GPT-6.1 Terra.
