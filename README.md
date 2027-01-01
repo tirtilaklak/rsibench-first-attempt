@@ -6,6 +6,8 @@
 
 **[Try a two-minute decision](https://sciencetostartup.com/research/tools/participate/early-stopping/)** Would this edit pass the gate? This voluntary exercise uses a fictional case. Adults may try it once and keep their answer private.
 
+**[Which five edits reopened?](followup/order-check/identities.md)** Two synthetic schedules reopen five edits and add five stops at the same budget. The lists of nine stopped edits can be disjoint. The published totals alone cannot tell a maintainer which edits to retest.
+
 **[How much can the screen change at the same cost in attempts?](followup/order-check/)** With 900 scheduled attempts, changing the saved repeat could reopen nine edits and stop nine others. Two synthetic histories match all 30 rounds. One changes no decisions and the other changes 18 of 26.
 
 Round 9 and round 30 both show 73.33% in [RSIBench Table 13](https://arxiv.org/pdf/2612.41450v1#page=27). The first edit still had 30 untried attempts. The second had used its entire budget. How could a team tell whether to spend the next 30 attempts checking the first decision?

@@ -8,6 +8,8 @@ In rounds 5–30 of [RSIBench Table 13](https://arxiv.org/pdf/2612.41450v1#page=
 
 These are exact possibilities under the assumptions below. The table cannot tell us which edits would switch. No one ran the missing attempts here.
 
+**[What if the maintainer knows how many edits changed each way?](identities.md)** In a second synthetic example, two replays each reopen five edits and newly stop five. They still disagree on 18 decisions. Each replay stops nine edits and the two lists have no round in common. The test now checks every round number in the earlier example as well.
+
 ## Two ways to read the same totals
 
 We use the [loss screen](https://github.com/AgentExams/RSIBench/blob/f4801adeb15c1274b773211faae27c38a45e24ce/rsibench/pi_source/performance_gate.py#L415-L445) from the original [study](https://doi.org/10.5281/zenodo.25708582). Each challenger makes one attempt on each of 15 tasks. A loss means the incumbent passed a task and the challenger failed it. Three or more losses stop the evaluation. Otherwise the challenger gets two more attempts on every task. Assume complete binary results and no extra first-mean condition. Keep the incumbent and the proposed edits fixed after round four. Replay the screen using the second saved incumbent attempt in place of the first.
@@ -67,7 +69,7 @@ This exploratory check was added on 1 January 2027. It uses only the fixed synth
 
 ## Check an export locally
 
-If the ordered results exist, save paired losses for **every** edit, including the completed ones. Report how many changed in each direction. With only partial records, the local tool can enumerate the possibilities. Each task has zero, one or two passes left after the first repeat. Only tasks with one pass left have an unresolved order. The tool assigns enough of those passes to the second column to match its recorded total, using the same column for every edit.
+If the ordered results exist, save paired losses for **every** edit, including the completed ones. Report how many changed in each direction and keep the round lists locally. The two counts alone can hide different decisions. With only partial records, the local tool can enumerate the possibilities. Each task has zero, one or two passes left after the first repeat. Only tasks with one pass left have an unresolved order. The tool assigns enough of those passes to the second column to match its recorded total, using the same column for every edit.
 
 From the repository root with Python 3.11, run
 
@@ -75,6 +77,7 @@ From the repository root with Python 3.11, run
 python3 -B followup/order-check/check.py
 python3 -B followup/order-check/test_orders.py
 python3 -B followup/order-check/disclosure.py
+python3 -B followup/order-check/identities.py
 python3 -B followup/order-check/orders.py followup/order-check/example.json
 ```
 

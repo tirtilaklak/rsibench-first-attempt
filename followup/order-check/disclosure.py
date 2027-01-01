@@ -8,11 +8,34 @@ from itertools import combinations
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from identities import verify_cases
 
 
 def need(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def decisions(passed, candidates):
+    return tuple(sum(row[i] == '0' for i in passed) >= 3 for row in candidates)
+
+
+def verify_formula(cases):
+    # Each question in the worked example names a specific set of rounds.
+    # These are one-based task and round numbers, unlike the 0-based mask.
+    groups = (
+        ({4}, {5, 7, 8, 11, 12, 13, 14, 15, 16}),
+        ({2, 9}, {9, 19}),
+        ({2, 9, 3}, {6, 10}),
+        ({2, 9, 3, 5}, {17, 20, 24, 28}),
+        ({2, 9, 3, 5, 6}, {29}),
+    )
+    for row, answer in cases.items():
+        tasks = {i + 1 for i in row}
+        expected = set().union(*(edits for question, edits in groups if tasks & question))
+        need(answer == tuple(j in expected for j in range(5, 31)),
+             'Task formula gives the wrong round identities')
 
 
 def render():
@@ -26,15 +49,12 @@ def render():
     forced = {i for i, v in enumerate(remaining) if v == 2}
     first = {i for i, v in enumerate(d['first']) if v == '1'}
 
-    def decisions(passed):
-        return tuple(sum(row[i] == '0' for i in passed) >= 3 for row in candidates)
-
-    baseline = decisions(first)
+    baseline = decisions(first, candidates)
     cases = {}
     totals = Counter()
     for subset in combinations(free, d['second'] - len(forced)):
         bits = frozenset(subset)
-        answer = decisions(forced | bits)
+        answer = decisions(forced | bits, candidates)
         cases[bits] = answer
         totals[sum(a and not b for a, b in zip(baseline, answer)),
                sum(b and not a for a, b in zip(baseline, answer))] += 1
@@ -53,11 +73,8 @@ def render():
                for rest in combinations(set(free) - pair, 2)):
             interchangeable.add((x+1, y+1))
     need(interchangeable == {(2, 9), (7, 8)}, 'Different interchangeable tasks')
-    for row, answer in cases.items():
-        tasks = {i+1 for i in row}
-        questions = [{4}, {2, 9}, {2, 9, 3}, {2, 9, 3, 5}, {2, 9, 3, 5, 6}]
-        expected = sum(n for n, q in zip([9, 2, 2, 4, 1], questions) if tasks & q)
-        need(expected == sum(answer), 'Task formula differs from the gate')
+    verify_formula(cases)
+    verify_cases(cases)
     out = io.StringIO()
     writer = csv.writer(out, lineterminator='\n')
     writer.writerow(['fixed_tasks_to_check', 'choices', 'sufficient_choices', 'smallest_sets'])
@@ -88,4 +105,4 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['--write']:
         path.write_bytes(result)
     need(path.read_bytes() == result, 'Changed disclosure table')
-    print('Verified all 256 fixed choices for 56 orders and nine schedules.')
+    print('Verified all 256 fixed choices and all 1,456 decisions in 56 orders and nine schedules.')
